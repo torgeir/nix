@@ -16,6 +16,7 @@
         ip = "100.103.93.10";
         services = [
           "ha"
+          "hello"
           "rss"
           "immich"
           "music"

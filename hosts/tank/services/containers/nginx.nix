@@ -22,6 +22,13 @@
     recommendedTlsSettings = true;
 
     virtualHosts = {
+      # unknown names end up here instead of in the first vhost, refuse
+      # them: tls handshake rejected, plain http closed without reply
+      "_" = {
+        default = true;
+        rejectSSL = true;
+        locations."/".return = "444";
+      };
       "tank.wa.gd" = {
         useACMEHost = "wa.gd";
         forceSSL = true;
@@ -35,6 +42,14 @@
         forceSSL = true;
         locations."/" = {
           proxyPass = "http://127.0.0.1:8123";
+          proxyWebsockets = true;
+        };
+      };
+      "hello.wa.gd" = {
+        useACMEHost = "wa.gd";
+        forceSSL = true;
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:8080";
           proxyWebsockets = true;
         };
       };
