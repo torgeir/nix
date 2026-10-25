@@ -160,6 +160,11 @@
   networking.firewall.interfaces.eno2.allowedTCPPorts = [ 24 ];
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 24 ];
 
+  # sudo accepts a signature from the forwarded ssh agent instead of the
+  # password, checked against the root owned /etc/ssh/authorized_keys.d
+  security.pam.sshAgentAuth.enable = true;
+  security.pam.services.sudo.sshAgentAuth = true;
+
   networking.firewall.enable = true;
   networking.firewall.allowedTCPPorts = [
     53 # dns lookup from tailscale, this node is dns server
