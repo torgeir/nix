@@ -36,10 +36,6 @@ in
     model = "ggml-large-v3-turbo";
   };
 
-  programs.opencode = {
-    enable = true;
-  };
-
   programs.t-emacs.enable = true;
   programs.t-nvim.enable = true;
   programs.t-gpg.enable = true;
