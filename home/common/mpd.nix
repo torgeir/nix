@@ -20,7 +20,7 @@
   services.mako.enable = true;
   services.mpdris2 = {
     enable = true;
-    notifications = true;
+    settings.Bling.notify = true;
   };
   systemd.user.services.mpdris2.Service.Environment =
     "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus";

@@ -24,6 +24,8 @@
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
+  # ~80MB per kernel on the 500MB /boot, 5 always fits
+  boot.loader.systemd-boot.configurationLimit = 5;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # No onboard HDA codec present; avoid noisy probe errors on boot.

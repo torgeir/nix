@@ -36,13 +36,8 @@ in
     ../../modules/yubikey.nix
   ];
 
-  # switch: sudo /run/current-system/specialisation/printer/bin/switch-to-configuration switch
-  # back:   sudo /run/current-system/bin/switch-to-configuration switch
-  specialisation = {
-    printer.configuration = {
-      imports = [ ../../modules/printer.nix ];
-    };
-  };
+  # printer on:  sudo nixos-rebuild test --flake .#torgnix-printer
+  # printer off: sudo nixos-rebuild test --flake .#torgnix (or reboot)
 
   networking.hostName = "torgnix";
   networking.hostId = "61433039";
@@ -52,8 +47,9 @@ in
 
   boot.loader.systemd-boot = {
     enable = true;
-    # number of generations to keep
-    configurationLimit = 20;
+    # number of generations to keep. each one with a new kernel costs ~80MB
+    # on the 512MB /boot, keep it low so it never fills up
+    configurationLimit = 3;
   };
   boot.loader.efi.canTouchEfiVariables = true;
 

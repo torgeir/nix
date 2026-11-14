@@ -8,6 +8,16 @@
 }:
 
 let
+  # reaper finds pipewire's libjack through pw-jack, not a global LD_LIBRARY_PATH
+  reaper = pkgs.symlinkJoin {
+    name = "reaper-pw-jack";
+    paths = [
+      (pkgs.writeShellScriptBin "reaper" ''
+        exec ${pkgs.pipewire.jack}/bin/pw-jack ${pkgs.reaper}/bin/reaper "$@"
+      '')
+      pkgs.reaper
+    ];
+  };
 in
 {
 
@@ -315,7 +325,7 @@ in
       # make firefox play nice, not to hinder realtime audio
       pgrep -f -w firefox | xargs renice --relative 5 {}
       pw-metadata -n settings 0 clock.force-quantum 144
-      PIPEWIRE_QUANTUM=144/48000 ${pkgs.reaper}/bin/reaper
+      PIPEWIRE_QUANTUM=144/48000 ${reaper}/bin/reaper
     '';
 
     ".local/bin/sway-refresh-displays".source = pkgs.writeShellScript "sway-refresh-displays" ''

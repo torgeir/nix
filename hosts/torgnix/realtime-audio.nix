@@ -129,7 +129,6 @@
     wireplumber.enable = true;
     alsa.enable = true; # alsa support
     pulse.enable = true; # pipewire pulse emulation
-    jack.enable = true; # pipewire jack emulation
     wireplumber.extraConfig."98-alsa-no-pop" = {
       "monitor.alsa.rules" = [
         {

@@ -66,7 +66,7 @@
     hooks = {
       preNew = "${pkgs.isync}/bin/mbsync --all";
     };
-    extraConfig = {
+    settings = {
       database = {
         path = "/home/torgeir/.maildir";
       };

@@ -62,6 +62,16 @@
         modules = [ ./hosts/torgnix ];
       };
 
+      # on:  sudo nixos-rebuild test --flake .#torgnix-printer
+      # off: sudo nixos-rebuild test --flake .#torgnix (or reboot)
+      nixosConfigurations.torgnix-printer = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./hosts/torgnix
+          ./modules/printer.nix
+        ];
+      };
+
       # nixos-rebuild switch --flake .#tank --target-host tank --use-remote-sudo --ask-sudo-password
       nixosConfigurations.tank = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
