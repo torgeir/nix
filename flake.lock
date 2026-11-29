@@ -227,11 +227,11 @@
     },
     "nix-home-manager": {
       "locked": {
-        "lastModified": 1794661642,
-        "narHash": "sha256-QWtWnWhjPN+gZ5vQiPcqPofDAKjsVxjCxYCoq/5okOM=",
+        "lastModified": 1795965883,
+        "narHash": "sha256-bNH2sAOKTw0xDcr5xNl77dqqmn6NW1fUywTJwL6JtAo=",
         "owner": "torgeir",
         "repo": "nix-home-manager",
-        "rev": "f2d7012dc19c8515c227f14ee7473637b4eb7986",
+        "rev": "a25810a8f6448b3f8879297701cb083b35242ab5",
         "type": "github"
       },
       "original": {
