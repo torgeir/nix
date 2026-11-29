@@ -193,17 +193,29 @@ in
 
               colors = {
                 #  separator = "#666666";
-                background = "#303055";
-                #  statusline = "#dddddd";
+                # catppuccin mocha, matches the tmux status bar
+                background = "#1e1e2e";
+                statusline = "#cdd6f4";
                 focusedWorkspace = {
-                  background = "#ff0066";
-                  border = "#ff0066";
-                  text = "#ffffff";
+                  background = "#a6e3a1";
+                  border = "#a6e3a1";
+                  text = "#1e1e2e";
                 };
+                # sway's split indicator blue, where new windows go
                 activeWorkspace = {
-                  background = "#0088CC";
-                  border = "#333333";
-                  text = "#ffffff";
+                  background = "#2e9ef4";
+                  border = "#2e9ef4";
+                  text = "#1e1e2e";
+                };
+                inactiveWorkspace = {
+                  background = "#313244";
+                  border = "#313244";
+                  text = "#cdd6f4";
+                };
+                urgentWorkspace = {
+                  background = "#f38ba8";
+                  border = "#f38ba8";
+                  text = "#1e1e2e";
                 };
                 #  activeWorkspace = {
                 #    background = "#333333";

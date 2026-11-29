@@ -253,6 +253,8 @@ in
       enable = true;
       package = pkgs.stable.corectrl;
     };
+    # svg loader for gdk-pixbuf, swaybar draws a sad face for svg tray icons (corectrl) without it
+    gdk-pixbuf.modulePackages = [ pkgs.librsvg ];
 
     #gamemode.enable = true;
     steam.enable = true;

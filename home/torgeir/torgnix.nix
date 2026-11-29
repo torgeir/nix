@@ -70,7 +70,8 @@ in
 
         default_border pixel 5
         default_floating_border normal
-        client.focused #00aaff #ff00aa #00ffaa
+        # magenta edge, indicator in sway's blue (matches the bar)
+        client.focused #ed88a5 #ed88a5 #1e1e2e #2e9ef4 #ed88a5
 
         output DP-2 {
           bg ~/.config/bg.jpg fill
@@ -219,7 +220,8 @@ in
 
         workspace 6
         exec "${term} --title=term-journalctl --option=${status_term_font_size} -e journalctl -f"
-        exec "corectrl"
+        # qt5 corectrl gets no tray icon with the gtk3 platform theme, swaybar shows a sad face
+        exec "env -u QT_QPA_PLATFORMTHEME corectrl"
 
         workspace 7
         exec "${term} --title=term-top --option=${status_term_font_size} -e btop"
