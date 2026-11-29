@@ -15,8 +15,6 @@ in
 
   kotlin-lsp-official = prev.callPackage (inputs.nix-home-manager + "/pkgs/kotlin-lsp.nix") { };
 
-  neural-amp-modeler-lv2 = callPackage ../../pkgs/neural-amp-modeler-lv2 { };
-
   # latest version known to work with DCS:
   # https://github.com/ValveSoftware/Proton/issues/1722#issuecomment-3563401892
   proton-ge-bin =

@@ -26,5 +26,6 @@
 
   # neural amp modeler
   home.packages = with pkgs; [ neural-amp-modeler-lv2 ];
-  home.file.".lv2/${pkgs.neural-amp-modeler-lv2.name}".source = pkgs.neural-amp-modeler-lv2;
+  home.file.".lv2/neural_amp_modeler.lv2".source =
+    "${pkgs.neural-amp-modeler-lv2}/lib/lv2/neural_amp_modeler.lv2";
 }
