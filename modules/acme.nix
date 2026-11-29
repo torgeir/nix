@@ -30,7 +30,6 @@ in
       # turn off that Firewall: NAT: Port Forward on the router when this fails, and the floating block rule
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
-      dnsPropagationCheck = true;
       environmentFile = cfg.environmentFile;
       server =
         if cfg.staging then
