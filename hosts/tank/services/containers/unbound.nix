@@ -17,11 +17,12 @@
         services = [
           "ha"
           "hello"
-          "rss"
           "immich"
-          "music"
-          "wallabag"
-          "dav"
+          # TEMP disabled
+          # "rss"
+          # "music"
+          # "wallabag"
+          # "dav"
           "tank"
         ];
       in

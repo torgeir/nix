@@ -10,11 +10,14 @@
     ./echo.nix
     ./nginx.nix
     ./immich.nix
-    ./unbound.nix
+    # TEMP disabled
+    # ./unbound.nix
     ./ha.nix
-    ./navidrome.nix
-    ./wallabag.nix
+    # TEMP disabled
+    # ./navidrome.nix
+    # ./wallabag.nix
   ];
 
-  extraServices.freshrss.enable = true;
+  # TEMP disabled
+  extraServices.freshrss.enable = false;
 }

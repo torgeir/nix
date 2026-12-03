@@ -47,22 +47,22 @@ in
   "tank-acme-cf.age".publicKeys = admins ++ [ tank ]; # FIXME outdated
 
   # nix run github:ryantm/agenix -- -e freshrss.age
-  "freshrss.age".publicKeys = admins ++ [ tank ];
+  #"freshrss.age".publicKeys = admins ++ [ tank ];
 
   # wallabag app env (SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET)
   # nix run github:ryantm/agenix -- -e wallabag-env.age
-  "wallabag-env.age".publicKeys = admins ++ [ tank ];
+  #"wallabag-env.age".publicKeys = admins ++ [ tank ];
   # wallabag postgres
   # nix run github:ryantm/agenix -- -e wallabag-postgres.age
-  "wallabag-postgres.age".publicKeys = admins ++ [ tank ];
+  #"wallabag-postgres.age".publicKeys = admins ++ [ tank ];
 
   # nix run github:ryantm/agenix -- -e scrobble.age
-  "scrobble.age".publicKeys = admins ++ [ tank ];
+  #"scrobble.age".publicKeys = admins ++ [ tank ];
 
   # nix-shell -p apacheHttpd --run 'htpasswd -c webdav-htpasswd <user>'
   # cat webdav-htpasswd | wl-copy; rm webdav-htpasswd;
   # paste it here:
   # nix run github:ryantm/agenix -- -e webdav-htpasswd.age
-  "webdav-htpasswd.age".publicKeys = admins ++ [ tank ];
+  #"webdav-htpasswd.age".publicKeys = admins ++ [ tank ];
 
 }

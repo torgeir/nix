@@ -7,7 +7,12 @@
 
 let
   wyomingForward = ./wyoming-forward.py;
-  wyomingPython = pkgs.python3.withPackages (ps: with ps; [ aiohttp wyoming ]);
+  wyomingPython = pkgs.python3.withPackages (
+    ps: with ps; [
+      aiohttp
+      wyoming
+    ]
+  );
 in
 {
   # Strix Halo (gfx1151) unified memory: without amd_iommu=off, ROCm is capped at ~2 GB.

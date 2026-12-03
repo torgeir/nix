@@ -79,20 +79,20 @@
       };
 
       # or pkgs.callPackage?
-      nixosConfigurations.torgcam1 = import ./modules/torgcam.nix {
-        inherit nixpkgs;
-        name = "torgcam1";
-      };
-      nixosConfigurations.torgcam2 = import ./modules/torgcam.nix {
-        inherit nixpkgs;
-        name = "torgcam2";
-      };
+      #nixosConfigurations.torgcam1 = import ./modules/torgcam.nix {
+      #  inherit nixpkgs;
+      #  name = "torgcam1";
+      #};
+      #nixosConfigurations.torgcam2 = import ./modules/torgcam.nix {
+      #  inherit nixpkgs;
+      #  name = "torgcam2";
+      #};
 
-      nixosConfigurations.torgpi4 = import ./modules/torgpi4.nix {
-        nixpkgs = nixpkgs-stable;
-        inherit inputs;
-        name = "torgpi4";
-      };
+      #nixosConfigurations.torgpi4 = import ./modules/torgpi4.nix {
+      #  nixpkgs = nixpkgs-stable;
+      #  inherit inputs;
+      #  name = "torgpi4";
+      #};
 
       #nixosConfigurations.rpi5 = nixos-raspberrypi.lib.nixosSystemFull {
       #  specialArgs = { inherit inputs nixos-raspberrypi; };
@@ -108,35 +108,35 @@
       # burn it with
       #   watch -n1 lsblk
       #   sudo dd if=results/sd-image/torgcam1.img of=/dev/sdb bs=4M status=progress oflag=direct
-      images.torgcam1 = nixosConfigurations.torgcam1.config.system.build.sdImage;
-      images.torgcam2 = nixosConfigurations.torgcam2.config.system.build.sdImage;
+      #images.torgcam1 = nixosConfigurations.torgcam1.config.system.build.sdImage;
+      #images.torgcam2 = nixosConfigurations.torgcam2.config.system.build.sdImage;
       # build it with
       #   nix build .#images.torgpi4
       # burn it with
       #   watch -n1 lsblk
       #   sudo dd if=/home/torgeir/nixos-config/result/sd-image/torgpi4.img of=/dev/sdb bs=1M status=progress
-      images.torgpi4 = nixosConfigurations.torgpi4.config.system.build.sdImage;
+      #images.torgpi4 = nixosConfigurations.torgpi4.config.system.build.sdImage;
 
-      deploy.nodes.torgcam1 = {
-        profiles.system = {
-          user = "root";
-          path = deploy-rs.lib.x86_64-linux.activate.nixos nixosConfigurations.torgcam1;
-        };
+      #deploy.nodes.torgcam1 = {
+      #  profiles.system = {
+      #    user = "root";
+      #    path = deploy-rs.lib.x86_64-linux.activate.nixos nixosConfigurations.torgcam1;
+      #  };
 
-        # this is how it ssh's into the target system to send packages/configs over.
-        sshUser = "torgeir";
-        hostname = "torgcam1";
-      };
+      #  # this is how it ssh's into the target system to send packages/configs over.
+      #  sshUser = "torgeir";
+      #  hostname = "torgcam1";
+      #};
 
-      deploy.nodes.torgcam2 = {
-        profiles.system = {
-          user = "root";
-          path = deploy-rs.lib.x86_64-linux.activate.nixos nixosConfigurations.torgcam2;
-        };
+      #deploy.nodes.torgcam2 = {
+      #  profiles.system = {
+      #    user = "root";
+      #    path = deploy-rs.lib.x86_64-linux.activate.nixos nixosConfigurations.torgcam2;
+      #  };
 
-        # this is how it ssh's into the target system to send packages/configs over.
-        sshUser = "torgeir";
-        hostname = "torgcam2";
-      };
+      #  # this is how it ssh's into the target system to send packages/configs over.
+      #  sshUser = "torgeir";
+      #  hostname = "torgcam2";
+      #};
     };
 }

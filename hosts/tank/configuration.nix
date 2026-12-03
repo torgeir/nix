@@ -10,7 +10,6 @@
   ...
 }:
 
-
 {
 
   nixpkgs.overlays = [ (import ./overlay.nix { inherit pkgs inputs; }) ];
@@ -19,7 +18,8 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./realtek-interface.nix
-    ./local-llm.nix
+    # TEMP disabled
+    # ./local-llm.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -127,7 +127,8 @@
   #   enableSSHSupport = true;
   # };
 
-  services.tailscale.enable = true;
+  # TEMP disabled
+  services.tailscale.enable = false;
 
   # services.open-webui = {
   #   enable = true;

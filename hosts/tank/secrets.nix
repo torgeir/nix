@@ -17,22 +17,22 @@
         file = ../../secrets/tank-acme-cf.age;
         owner = "acme";
       };
-      freshrss = {
-        file = ../../secrets/freshrss.age;
-      };
-      wallabag-env = {
-        file = ../../secrets/wallabag-env.age;
-      };
-      wallabag-postgres = {
-        file = ../../secrets/wallabag-postgres.age;
-      };
-      scrobble = {
-        file = ../../secrets/scrobble.age;
-      };
-      webdav = {
-        file = ../../secrets/webdav-htpasswd.age;
-        owner = "wwwrun"; # apache user
-      };
+      #freshrss = {
+      #  file = ../../secrets/freshrss.age;
+      #};
+      #wallabag-env = {
+      #  file = ../../secrets/wallabag-env.age;
+      #};
+      #wallabag-postgres = {
+      #  file = ../../secrets/wallabag-postgres.age;
+      #};
+      #scrobble = {
+      #  file = ../../secrets/scrobble.age;
+      #};
+      #webdav = {
+      #  file = ../../secrets/webdav-htpasswd.age;
+      #  owner = "wwwrun"; # apache user
+      #};
     };
   };
 }
