@@ -40,10 +40,6 @@ in
   # printer off: sudo nixos-rebuild test --flake .#torgnix (or reboot)
 
   networking.hostName = "torgnix";
-  networking.hostId = "61433039";
-
-  # new default from 26.11
-  boot.zfs.forceImportRoot = false;
 
   boot.loader.systemd-boot = {
     enable = true;
@@ -76,7 +72,6 @@ in
   # https://discourse.nixos.org/t/systemd-mounts-and-systemd-automounts-options-causing-an-error/13796/5
   boot.supportedFilesystems = [
     "cifs"
-    "zfs"
   ];
 
   systemd.mounts = map (mount: {
@@ -163,7 +158,6 @@ in
 
   environment.systemPackages = with pkgs; [
 
-    zfs
     zstd
 
     deno
