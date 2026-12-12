@@ -17,9 +17,6 @@ in
       "/etc/localtime:/etc/localtime:ro"
       "/home/torgeir/homeassistant/data:/config:rw"
     ];
-    ports = [
-      "8123:8123/tcp"
-    ];
     devices = [ "/dev/ttyUSB0" ];
     log-driver = "journald";
     extraOptions = [
@@ -27,5 +24,11 @@ in
       "--network=host"
       "--privileged"
     ];
+  };
+
+  # homekit bridge pairing
+  networking.firewall.interfaces.eno1 = {
+    allowedTCPPorts = [ 21064 ];
+    allowedUDPPorts = [ 5353 ];
   };
 }
