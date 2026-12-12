@@ -72,6 +72,12 @@ in
     # https://forum.level1techs.com/t/asrock-x570-phantom-tb3-itx-and-linux-no-bus-number-available-for-hot-added-bridge/156951/7
     # https://bbs.archlinux.org/viewtopic.php?id=253050
     "pci=assign-busses,hpbussize=0x33,realloc"
+
+    # If the keyboard is dead at the LUKS prompt after a warm reboot again
+    # (journalctl -b -k | grep -E "cb10|error -32"), try uncommenting this.
+    # Makes the kernel go slower with the Keebio Nyquist during USB setup:
+    # g = delay init, n = delay control messages
+    # "usbcore.quirks=cb10:5156:gn"
   ];
 
   # mounts
@@ -333,6 +339,15 @@ in
 
   # support yubikey for sudo and login
   security.pam.services.torgeir.u2fAuth = true;
+
+  # tty1: username preset to torgeir, still asks for password/yubikey.
+  # Other ttys (ctrl+alt+F2..) keep the normal username prompt.
+  # asDropin: only override ExecStart, keep the rest of the getty@ template
+  systemd.services."getty@tty1".overrideStrategy = "asDropin";
+  systemd.services."getty@tty1".serviceConfig.ExecStart = [
+    ""
+    "${pkgs.util-linux}/bin/agetty --login-program ${pkgs.shadow}/bin/login --issue-file /etc/issue:/etc/issue.d:/run/issue:/run/issue.d --skip-login --login-options '-p -- torgeir' --noclear --keep-baud %I 115200,38400,9600 $TERM"
+  ];
 
   # thunderbolt
   # owc 11-port dock
