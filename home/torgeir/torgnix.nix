@@ -115,6 +115,9 @@ in
         for_window [title="Picture-in-Picture"] floating disable; sticky enable; move window to workspace number 9; resize set height 1600px; gaps horizontal 0; workspace 9; 
         #border none; resize set width 720px; move position 600px 2000px;
 
+        # 1Password main window lives on 10; prompts (ssh approval, unlock) stay where they pop up
+        for_window [app_id="com.onepassword.OnePassword" title=".+ — 1Password$"] move window to workspace number 10
+
         for_window [app_id="emacs"] 2
         assign [app_id="org.rncbc.qpwgraph"] 4
 
