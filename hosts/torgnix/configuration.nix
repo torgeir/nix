@@ -24,6 +24,7 @@ in
     # ./modules/openrgb.nix
     ./hardware-configuration.nix
     ./realtime-audio.nix
+    ./network-order.nix
     ../../modules/_1password.nix
     ../../modules/qmk.nix
     ../../modules/qemu.nix
@@ -48,6 +49,11 @@ in
     configurationLimit = 3;
   };
   boot.loader.efi.canTouchEfiVariables = true;
+
+  # give up on a unit that won't stop after 20s instead of systemd's default
+  # 90s, so nothing can hold up a shutdown or reboot for long.
+  systemd.settings.Manager.DefaultTimeoutStopSec = "20s";
+  systemd.user.settings.Manager.DefaultTimeoutStopSec = "20s";
 
   # Restrict vfat /boot permissions so bootctl random-seed is not world-readable.
   fileSystems."/boot".options = lib.mkForce [ "umask=0077" ];
