@@ -24,8 +24,9 @@
   };
 
   # this will be the cradle.desktop file contents,
-  # file ends up in /etc/profiles/per-user-torgeir/share/applications/wine-extension-cradle.desktop";
+  # file ends up in /etc/profiles/per-user/torgeir/share/applications/cradle.desktop";
   # https://specifications.freedesktop.org/desktop-entry-spec/latest/exec-variables.html
+  # launch it with: shift+space Cradle Hub
   xdg.desktopEntries.cradle = {
     name = "Cradle Hub";
     genericName = "Plugin handler";
