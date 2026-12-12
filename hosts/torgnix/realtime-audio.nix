@@ -176,6 +176,26 @@
             };
           };
         }
+        {
+          # Ableton Move as an audio interface: 44.1k only, its own USB clock,
+          # so it follows the AudioFuse and gets resampled. The default
+          # 32-frame period overruns constantly (snd_pcm_mmap_commit: Broken pipe).
+          # Measured 2026-12-12: 64/64 overruns ~10/min, 256/256 clean for 4+ min (+~4 ms).
+          # 128/128 looked like ~1 burst/min at first, but over a longer session the capture
+          # side (front:3c) climbed from 5 to ~70 Broken pipe per minute, so 256 it is.
+          matches = [
+            { "node.name" = "~alsa_input.usb-Ableton_Ableton_Move.*"; }
+            { "node.name" = "~alsa_output.usb-Ableton_Ableton_Move.*"; }
+          ];
+          actions = {
+            update-props = {
+              "api.alsa.period-size" = 256;
+              "api.alsa.period-num" = 3;
+              "api.alsa.headroom" = 256;
+              "session.suspend-timeout-seconds" = 0;
+            };
+          };
+        }
       ];
     };
   };
