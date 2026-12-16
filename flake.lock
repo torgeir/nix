@@ -118,11 +118,11 @@
     },
     "dotfiles": {
       "locked": {
-        "lastModified": 1797409428,
-        "narHash": "sha256-xd27L0E/RMw+cwRF/SiTnFQKidVgGCDFYptkCk9NDO0=",
+        "lastModified": 1797413868,
+        "narHash": "sha256-Vs5AtiqE7STx2QXlPlsRNJwmu+X14yLIs4EFN7dW8H8=",
         "owner": "torgeir",
         "repo": "dotfiles",
-        "rev": "cf3243148fe899162b732ff85bcef96fc9c36d91",
+        "rev": "a540a75b6fbb3bfeb8508a2f83ba9d780063bb98",
         "type": "github"
       },
       "original": {
