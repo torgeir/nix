@@ -39,6 +39,9 @@
   programs = {
     # shell
     zsh.enable = true;
+    # ~/.zshrc runs its own compinit, the global one doubles it and runs the
+    # slow security check on every shell, ~20ms
+    zsh.enableGlobalCompInit = false;
   };
 
   environment.systemPackages = with pkgs; [
