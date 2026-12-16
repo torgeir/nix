@@ -15,8 +15,8 @@
   xdg.enable = true;
   xdg.mimeApps.enable = true;
   xdg.mimeApps.associations.added = {
-    "x-scheme-handler/http" = "org.mozilla.firefox.desktop";
-    "x-scheme-handler/https" = "org.mozilla.firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
 
     # also, firefox needs about:config -> network.protocol-handler.external."app.cradle": false and
     # then the first time it pops up a dialog asking to allow permission, say always allow

@@ -118,11 +118,11 @@
     },
     "dotfiles": {
       "locked": {
-        "lastModified": 1797406801,
-        "narHash": "sha256-2+K9hHEXlcvCmuxgXSIEWT1p7iR0JU1xOepwHuwfYmM=",
+        "lastModified": 1797408761,
+        "narHash": "sha256-WKZZTFPPXRvMJbG4YR+/ENMtsqbuO0B/ueqlCwWj5JE=",
         "owner": "torgeir",
         "repo": "dotfiles",
-        "rev": "6b44d514cb883e44426c363263829ed7592278cd",
+        "rev": "d5791f876f1108d082c1a2f6c0474a6dbfbf36a0",
         "type": "github"
       },
       "original": {
@@ -227,11 +227,11 @@
     },
     "nix-home-manager": {
       "locked": {
-        "lastModified": 1797100900,
-        "narHash": "sha256-QWqy0KzvVJ5KQdg/4ADB/M4RC2CrlYo/LBi+5G3o3PA=",
+        "lastModified": 1797408898,
+        "narHash": "sha256-c3g0mblJCTHglcWnGB8Aj4HzVkVxMEMquAVgXY+yZyk=",
         "owner": "torgeir",
         "repo": "nix-home-manager",
-        "rev": "9456a327de4f712da93063e0e873c5e3a6098b13",
+        "rev": "80885a304f354d10f4e11e9dbdc102dc08eaf89d",
         "type": "github"
       },
       "original": {

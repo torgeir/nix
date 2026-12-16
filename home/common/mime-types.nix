@@ -14,6 +14,12 @@
   xdg.mimeApps.defaultApplications = {
     "application/pdf" = "emacsclient-pdf.desktop";
 
+    "text/html" = "firefox.desktop";
+    "application/xhtml+xml" = "firefox.desktop";
+    "application/xml" = "emacsclient.desktop";
+
+    "inode/directory" = "thunar.desktop";
+
     "text/plain" = "emacsclient.desktop";
     "text/x-log" = "emacsclient.desktop";
     "application/x-shellscript" = "emacsclient.desktop";
@@ -24,6 +30,8 @@
     "image/gif" = "swayimg.desktop";
     "image/bmp" = "swayimg.desktop";
     "image/webp" = "swayimg.desktop";
+    "image/heic" = "swayimg.desktop";
+    "image/heif" = "swayimg.desktop";
     "image/tiff" = "swayimg.desktop";
     "image/svg+xml" = "swayimg.desktop";
     "image/x-portable-pixmap" = "swayimg.desktop";
