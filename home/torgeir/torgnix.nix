@@ -263,6 +263,24 @@ in
     legacyExtensions = false;
     configPath = "${config.xdg.configHome}/mozilla/firefox";
   };
+  # torgnix only, on top of the extensions from t-firefox, built the same way
+  programs.firefox.profiles.torgeir.extensions.packages = [
+    (pkgs.stdenv.mkDerivation rec {
+      pname = "readeck";
+      version = "2.6.3";
+      id = "readeck@readeck.com";
+      src = pkgs.fetchurl {
+        url = "https://addons.mozilla.org/firefox/downloads/file/4751337/readeck-${version}.xpi";
+        hash = "sha256-1fmxolhWEzBI/wqW99K1q+C+s86JCmGuGmT4qysPrK8=";
+      };
+      preferLocalBuild = true;
+      buildCommand = ''
+        dst="$out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}"
+        mkdir -p "$dst"
+        install -v -m644 "$src" "$dst/${id}.xpi"
+      '';
+    })
+  ];
 
   # find package paths with nix-env -qaP <pkg>
   #   nix-env -qaP nodejs
