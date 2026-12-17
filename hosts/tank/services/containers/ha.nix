@@ -49,9 +49,12 @@ in
     ];
   };
 
-  # homekit bridge pairing
+  # homekit bridge pairing (21064), sonos event callbacks (1400)
   networking.firewall.interfaces.eno1 = {
-    allowedTCPPorts = [ 21064 ];
+    allowedTCPPorts = [
+      21064
+      1400
+    ];
     allowedUDPPorts = [ 5353 ];
   };
 }
