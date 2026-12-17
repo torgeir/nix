@@ -17,9 +17,14 @@
         file = ../../secrets/tank-acme-cf.age;
         owner = "acme";
       };
-      #freshrss = {
-      #  file = ../../secrets/freshrss.age;
-      #};
+      miniflux-db = {
+        file = ../../secrets/miniflux-db.age;
+        owner = "rootless-miniflux";
+      };
+      miniflux = {
+        file = ../../secrets/miniflux.age;
+        owner = "rootless-miniflux";
+      };
       #wallabag-env = {
       #  file = ../../secrets/wallabag-env.age;
       #};
@@ -29,10 +34,10 @@
       #scrobble = {
       #  file = ../../secrets/scrobble.age;
       #};
-      #webdav = {
-      #  file = ../../secrets/webdav-htpasswd.age;
-      #  owner = "wwwrun"; # apache user
-      #};
+      webdav = {
+        file = ../../secrets/webdav-htpasswd.age;
+        owner = "wwwrun"; # apache user
+      };
     };
   };
 }

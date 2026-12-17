@@ -127,8 +127,7 @@
   #   enableSSHSupport = true;
   # };
 
-  # TEMP disabled
-  services.tailscale.enable = false;
+  services.tailscale.enable = true;
 
   # services.open-webui = {
   #   enable = true;

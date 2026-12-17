@@ -18,11 +18,11 @@
           "ha"
           "hello"
           "immich"
+          "dav"
+          "rss"
           # TEMP disabled
-          # "rss"
           # "music"
           # "wallabag"
-          # "dav"
           "tank"
         ];
       in

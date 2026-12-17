@@ -19,8 +19,7 @@
     ./secrets.nix
     ./zfs.nix
     ./samba.nix
-    # TEMP disabled
-    # ./webdav.nix
+    ./webdav.nix
     ./services
   ];
 }
