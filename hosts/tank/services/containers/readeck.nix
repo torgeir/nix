@@ -38,6 +38,35 @@ let
       "fe80::/10",
       "fd7a:115c:a1e0::/48"
     ]
+
+    [customize]
+    extra_templates = "/etc/readeck/templates"
+  '';
+
+  # experimental readeck feature, layout/head.html.tmpl lands in <head>.
+  # The menus (display options, sort, export, ...) use popover, missing in
+  # older webviews, so they never close there.
+  # Without popover, hide them and show one while its button has focus.
+  templates = pkgs.writeTextDir "layout/head.html.tmpl" ''
+    <style nonce="{{ cspnonce .ctx }}">
+      @supports not selector(:popover-open) {
+        .bookmark-reader-control, .dropdown-menu { position: relative; }
+        .bookmark-reader-control > [popover],
+        .dropdown-menu > [popover] { display: none; }
+        .bookmark-reader-control:focus-within > [popover],
+        .dropdown-menu:focus-within > [popover] {
+          display: block;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          z-index: 50;
+        }
+        .dropdown-menu-right:focus-within > [popover] {
+          left: auto;
+          right: 0;
+        }
+      }
+    </style>
   '';
 in
 {
@@ -62,6 +91,7 @@ in
     volumes = [
       "${data}:/readeck"
       "${configFile}:/etc/readeck/config.toml:ro"
+      "${templates}:/etc/readeck/templates:ro"
     ];
   };
 }
