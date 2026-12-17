@@ -14,6 +14,7 @@
 let
   torgnix = "192.168.20.10";
   prometheusPort = 9090;
+  metrics = "/fast/metrics";
 
   # the services that get a small link back to the status page in the top
   # left of their pages. nginx adds it to the html on the way out, the
@@ -96,13 +97,25 @@ in
 
   # the history of both machines. Runs as its own user, prometheus, no root
   # and no container.
+  #
+  # the data is on the pool, in a dataset for metrics made by hand with
+  #
+  #   zfs create -o quota=50G -o atime=off fast/metrics
+  #
+  # and bound over the state dir, as the module wants it under /var/lib
+  systemd.tmpfiles.rules = [ "d ${metrics}/prometheus 0700 prometheus prometheus -" ];
+  systemd.services.prometheus = {
+    # don't start and fill the root disk when the pool isn't there
+    unitConfig.RequiresMountsFor = "${metrics}/prometheus";
+    serviceConfig.BindPaths = [ "${metrics}/prometheus:/var/lib/${config.services.prometheus.stateDir}" ];
+  };
   services.prometheus = {
     enable = true;
     listenAddress = "127.0.0.1";
     port = prometheusPort;
     # served under /prometheus/ next to the status page
     webExternalUrl = "https://home.wa.gd/prometheus/";
-    retentionTime = "1y";
+    retentionTime = "5y";
     globalConfig.scrape_interval = "1m";
     scrapeConfigs =
       let
