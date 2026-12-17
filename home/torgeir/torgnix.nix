@@ -200,7 +200,7 @@ in
         for_window [app_id="(emacs)"] gaps horizontal 0
         workspace 3 gaps outer 0
         workspace 4 gaps outer 0
-        workspace 5 gaps outer 0
+        workspace 5 gaps horizontal 350
         workspace 6 gaps outer 0
         workspace 7 gaps outer 0
         workspace 8 gaps outer 0
