@@ -123,7 +123,7 @@ in
 
         assign [class="REAPER"] 3
 
-        for_window [class="REAPER" title="Mixer"] floating disable; move window to workspace number 3
+        for_window [class="REAPER" title="Mixer"] floating disable; move window to workspace number 3; layout splitv; resize set height 30 ppt
         for_window [class="REAPER"] floating disable
         for_window [class="REAPER" window_type="dialog"] floating enable
         for_window [class="REAPER" title="REAPER Query"] floating enable
