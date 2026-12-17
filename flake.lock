@@ -225,6 +225,22 @@
         "url": "https://code.m3ta.dev/m3tam3re/nixpkgs"
       }
     },
+    "nix-env": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797497205,
+        "narHash": "sha256-BP7xZFpQOBeMWaU3sM0a4FPNkPYfNwwJPsGzZ0ZHoDo=",
+        "ref": "refs/heads/main",
+        "rev": "8b786792e221653167ffcbb219d2012814fef9b4",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@github.com/torgeir/nix-env"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/torgeir/nix-env"
+      }
+    },
     "nix-home-manager": {
       "locked": {
         "lastModified": 1797408898,
@@ -396,6 +412,7 @@
         "dotfiles": "dotfiles",
         "home-manager": "home-manager",
         "m3ta-nixpkgs": "m3ta-nixpkgs",
+        "nix-env": "nix-env",
         "nix-home-manager": "nix-home-manager",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_3",

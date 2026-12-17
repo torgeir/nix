@@ -1,41 +1,43 @@
+{ inputs, ... }:
+
 {
   age = {
     secrets = {
       smb-maja-password = {
-        file = ../../secrets/smb-maja-password.age;
+        file = "${inputs.nix-env}/smb-maja-password.age";
       };
       smb-torgeir-password = {
-        file = ../../secrets/smb-torgeir-password.age;
+        file = "${inputs.nix-env}/smb-torgeir-password.age";
       };
       immich-db-password = {
-        file = ../../secrets/immich-db-password.age;
+        file = "${inputs.nix-env}/immich-db-password.age";
       };
       immich-postgres = {
-        file = ../../secrets/immich-postgres.age;
+        file = "${inputs.nix-env}/immich-postgres.age";
       };
       acme-cloudflare = {
-        file = ../../secrets/tank-acme-cf.age;
+        file = "${inputs.nix-env}/tank-acme-cf.age";
         owner = "acme";
       };
       miniflux-db = {
-        file = ../../secrets/miniflux-db.age;
+        file = "${inputs.nix-env}/miniflux-db.age";
         owner = "rootless-miniflux";
       };
       miniflux = {
-        file = ../../secrets/miniflux.age;
+        file = "${inputs.nix-env}/miniflux.age";
         owner = "rootless-miniflux";
       };
       #wallabag-env = {
-      #  file = ../../secrets/wallabag-env.age;
+      #  file = "${inputs.nix-env}/wallabag-env.age";
       #};
       #wallabag-postgres = {
-      #  file = ../../secrets/wallabag-postgres.age;
+      #  file = "${inputs.nix-env}/wallabag-postgres.age";
       #};
       #scrobble = {
-      #  file = ../../secrets/scrobble.age;
+      #  file = "${inputs.nix-env}/scrobble.age";
       #};
       webdav = {
-        file = ../../secrets/webdav-htpasswd.age;
+        file = "${inputs.nix-env}/webdav-htpasswd.age";
         owner = "wwwrun"; # apache user
       };
     };

@@ -1,3 +1,5 @@
+{ inputs, ... }:
+
 {
   age = {
     # my own key copied here, this is needed or openssh is needed
@@ -6,12 +8,12 @@
     identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     secrets = {
       smb-torgeir-credentials = {
-        file = ../../secrets/smb-torgeir-credentials.age;
+        file = "${inputs.nix-env}/smb-torgeir-credentials.age";
         owner = "torgeir";
       };
 
       acme_cf = {
-        file = ../../secrets/torgnix-acme-cf.age;
+        file = "${inputs.nix-env}/torgnix-acme-cf.age";
         owner = "torgeir";
       };
     };

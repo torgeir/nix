@@ -17,6 +17,8 @@
     wooz.inputs.nixpkgs.follows = "nixpkgs";
 
     agenix.url = "github:ryantm/agenix";
+    nix-env.url = "git+ssh://git@github.com/torgeir/nix-env";
+    nix-env.flake = false;
 
     deploy-rs.url = "github:serokell/deploy-rs";
     deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
@@ -39,6 +41,7 @@
     inputs@{
       self,
       agenix,
+      nix-env,
       deploy-rs,
       home-manager,
       wooz,
