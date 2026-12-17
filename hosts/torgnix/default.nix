@@ -12,6 +12,7 @@
 
     ./configuration.nix
     ./secrets.nix
+    ./home.nix
   ];
 
 }

@@ -1,0 +1,201 @@
+{{define "page"}}<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false}'>
+<title>home</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx-2.0.4.min.js"></script>
+</head>
+<body>
+<section id="tiles" hx-get="/tiles" hx-trigger="every 30s">{{template "tiles" .Tiles}}</section>
+<nav class="tabs">
+{{range .Machines}}<a href="/m/{{.Name}}"{{if eq .Name $.Selected.Name}} class="active" aria-current="page"{{end}}>{{.Name}}{{if .Trouble}} <span class="dot-inline bad" title="noe trenger en titt"></span>{{end}}</a>
+{{end}}
+</nav>
+<section class="machine" hx-get="/machine/{{.Selected.Name}}" hx-trigger="every 30s">{{template "machine" .Selected}}</section>
+</body>
+</html>
+{{end}}
+
+{{define "tiles"}}
+<nav class="tiles">
+{{range .}}
+<a class="tile" href="{{.URL}}" title="{{.Status}}">
+{{if hasIcon .Name}}<img src="/icon/{{.Name}}" alt="" width="40" height="40" loading="lazy">{{else}}<span class="letter">{{slice .Name 0 1}}</span>{{end}}
+<span>{{.Name}}</span>
+{{if not .Up}}<span class="dot bad" title="{{.Status}}"></span>
+{{else if not .CertExpiry.IsZero}}{{if lt (days .CertExpiry) 14}}<span class="dot warn" title="sertifikatet går ut om {{days .CertExpiry}} dager"></span>{{end}}{{end}}
+</a>
+{{end}}
+</nav>
+{{end}}
+
+{{define "machine"}}
+{{if .Error}}<p class="bad">Svarer ikke{{with .Snapshot}}, sist sett {{time .Taken}}{{end}}: {{.Error}}</p>{{end}}
+{{with .Snapshot}}
+{{if .Taken.IsZero}}<p class="muted">Samler inn, siden fylles om litt.</p>{{else}}<p class="muted">Oppdatert {{time .Taken}}</p>{{end}}
+{{range .Errors}}<p class="bad">Feil: {{.}}</p>{{end}}
+{{end}}
+{{with .Curves}}{{template "curves" .}}{{end}}
+{{with .Snapshot}}
+{{/* what every machine has first, so the tabs line up */}}
+<div class="grid">
+<div>{{template "system" .}}</div>
+<div>{{template "host" .}}</div>
+{{if .Disks}}<div>{{template "disks" .}}</div>{{end}}
+{{if .Units}}<div class="wide">{{template "units" .}}</div>{{end}}
+{{if .Pools}}<div>{{template "zfs" .}}</div>{{end}}
+{{if .Links}}<div>{{template "link-status" .}}</div>{{end}}
+</div>
+{{end}}
+{{end}}
+
+{{define "curves"}}
+<div class="curves">
+{{range .}}
+<figure>
+<figcaption>{{.Title}} {{if .Values}}<strong>{{decimal .Last}} {{.Unit}}</strong>{{end}}</figcaption>
+{{if .Values}}
+<svg viewBox="0 0 {{curveWidth}} {{curveHeight}}" preserveAspectRatio="none" role="img" aria-label="{{.Title}} siste døgn">
+<polyline points="{{.Points}}" />
+</svg>
+{{else}}<p class="muted">{{.Error}}</p>{{end}}
+</figure>
+{{end}}
+</div>
+<p class="muted">Siste døgn.</p>
+{{end}}
+
+{{define "link-status"}}
+<h2>Tjenester</h2>
+<table>
+<tr><th>Tjeneste</th><th>Svar</th><th>Sertifikat</th></tr>
+{{range .Links}}
+<tr>
+<td><a href="{{.URL}}">{{.Name}}</a></td>
+<td class="{{if .Up}}ok{{else}}bad{{end}}">{{.Status}}</td>
+<td>{{if not .CertExpiry.IsZero}}{{$d := days .CertExpiry}}<span class="{{if lt $d 7}}bad{{else if lt $d 14}}warn{{else}}ok{{end}}">{{$d}} dager</span>{{end}}</td>
+</tr>
+{{end}}
+</table>
+{{end}}
+
+{{define "zfs"}}
+<h2>ZFS</h2>
+{{range .Pools}}
+<h3>{{.Name}} <span class="{{if eq .State "ONLINE"}}ok{{else}}bad{{end}}">{{.State}}</span></h3>
+<p>
+{{bytes .Allocated}} av {{bytes .Size}} brukt
+(<span class="{{level (percent .Allocated .Size) 80 90}}">{{percent .Allocated .Size}} %</span>),
+fragmentering {{.Fragmentation}} %,
+<span class="{{level .Errors 1 1}}">{{.Errors}} enhetsfeil</span>.
+</p>
+<p>
+{{if eq .Scrub.State "SCANNING"}}<span class="warn">Scrub pågår.</span>
+{{else if .Scrub.State}}Siste scrub {{if eq .Scrub.State "FINISHED"}}ferdig{{else}}avbrutt{{end}} {{date .Scrub.End}},
+<span class="{{level .Scrub.Errors 1 1}}">{{.Scrub.Errors}} feil</span>.
+{{else}}<span class="warn">Aldri scrubbet.</span>{{end}}
+</p>
+<table>
+{{range .Devices}}<tr><td>{{indent .Depth}}{{.Name}}</td><td class="{{if eq .State "ONLINE"}}ok{{else}}bad{{end}}">{{.State}}</td></tr>{{end}}
+</table>
+{{if .Status}}<p class="muted">{{.Status}}</p>{{end}}
+{{end}}
+<h3>Datasett</h3>
+<table>
+<tr><th>Navn</th><th>Brukt</th><th>Grense</th><th></th></tr>
+{{range .Datasets}}
+<tr>
+<td>{{.Name}}</td>
+<td>{{bytes .Used}}</td>
+<td>{{bytes .Limit}}{{if .Quota}} kvote{{end}}</td>
+<td class="{{level (percent .Used .Limit) 80 90}}">{{percent .Used .Limit}} %</td>
+</tr>
+{{end}}
+</table>
+{{end}}
+
+{{define "disks"}}
+<h2>Disker</h2>
+<table>
+<tr><th>Disk</th><th>SMART</th><th>Temp</th><th>Slitasje</th><th>Feiltellere</th><th>Timer i drift</th></tr>
+{{range .Disks}}
+<tr>
+<td title="{{.Device}}">{{.Model}}</td>
+<td class="{{if .Passed}}ok{{else}}bad{{end}}">{{if .Passed}}OK{{else}}FEIL{{end}}</td>
+<td class="{{level .Temperature 50 60}}">{{.Temperature}} °C</td>
+<td class="{{level .WearPercent 70 90}}">{{.WearPercent}} %</td>
+<td class="{{level .Problems 1 1}}">{{.Problems}}</td>
+<td>{{.PowerOnHours}}</td>
+</tr>
+{{end}}
+</table>
+<p class="muted">Målt for {{age (index .Disks 0).Measured}} siden.</p>
+{{end}}
+
+{{define "units"}}
+<h2>Containere og tjenester</h2>
+<table>
+<tr><th>Navn</th><th>Image</th><th>Status</th><th>Siden</th><th>Restarter</th></tr>
+{{range .Units}}
+<tr>
+<td>{{if .Container}}{{.Container}}{{else}}{{.Name}}{{end}}</td>
+<td class="muted" title="{{.Image}}">{{shortImage .Image}}</td>
+<td class="{{if .Healthy}}ok{{else}}bad{{end}}">{{if .Loaded}}{{.Active}} ({{.Sub}}){{else}}finnes ikke{{end}}</td>
+<td>{{if not .Since.IsZero}}{{age .Since}}{{end}}</td>
+<td class="{{level .Restarts 1 5}}">{{.Restarts}}</td>
+</tr>
+{{end}}
+</table>
+{{end}}
+
+{{define "system"}}
+<h2>NixOS</h2>
+{{with .System}}
+<table>
+<tr><td>Versjon</td><td>{{.NixosVersion}}</td></tr>
+<tr><td>nixpkgs</td><td class="{{level (daysSince .NixpkgsDate) 30 90}}">{{day .NixpkgsDate}}, {{age .NixpkgsDate}} gammel</td></tr>
+<tr><td>Konfigurasjon</td><td>{{.Revision}}</td></tr>
+<tr><td>Generasjon</td><td>{{.Generation}} aktiv, {{if .BootedGeneration}}{{.BootedGeneration}}{{else}}en slettet{{end}} bootet, {{.Generations}} totalt</td></tr>
+<tr><td>Kernel</td><td>{{.Kernel}}</td></tr>
+<tr><td>Reboot</td><td class="{{if .RebootPending}}warn{{else}}ok{{end}}">{{if .RebootPending}}venter, ny kernel eller initrd{{else}}ikke nødvendig{{end}}</td></tr>
+<tr><td>Oppe</td><td>{{duration .Uptime}}</td></tr>
+</table>
+{{end}}
+{{end}}
+
+{{define "host"}}
+<h2>Maskin</h2>
+{{with .Host}}
+<p>
+Last {{decimal (index .Load 0)}} / {{decimal (index .Load 1)}} / {{decimal (index .Load 2)}} på {{.Threads}} tråder.
+Minne {{bytes (sub .MemTotal .MemAvailable)}} av {{bytes .MemTotal}} i bruk{{if .SwapTotal}}, swap {{bytes (sub .SwapTotal .SwapFree)}} av {{bytes .SwapTotal}}{{end}}.
+</p>
+<table>
+<tr><th>Filsystem</th><th>Brukt</th><th>Størrelse</th><th></th></tr>
+{{range .Filesystems}}
+<tr>
+<td>{{.Path}}</td>
+<td>{{bytes (sub .Size .Free)}}</td>
+<td>{{bytes .Size}}</td>
+<td class="{{level (percent (sub .Size .Free) .Size) 80 90}}">{{percent (sub .Size .Free) .Size}} %</td>
+</tr>
+{{end}}
+</table>
+<table>
+<tr><th>Nett</th><th>Status</th><th>Inn</th><th>Ut</th><th>Feil</th></tr>
+{{range .Interfaces}}
+<tr>
+<td>{{.Name}}</td>
+<td class="{{if eq .State "down" "missing"}}bad{{else}}ok{{end}}">{{.State}}</td>
+<td>{{bytes .RxBytes}}</td>
+<td>{{bytes .TxBytes}}</td>
+<td class="{{level .Errors 1 1000}}">{{.Errors}}</td>
+</tr>
+{{end}}
+</table>
+{{end}}
+{{end}}

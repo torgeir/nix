@@ -5,3 +5,9 @@ tmp/
 /smb.key
 /.agent-shell/
 /.claude/
+
+# real output from the machines, stays local
+pkgs/home/testdata/
+
+# plans, stay local
+plan-*

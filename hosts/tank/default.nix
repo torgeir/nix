@@ -20,6 +20,7 @@
     ./zfs.nix
     ./samba.nix
     ./webdav.nix
+    ./home.nix
     ./services
   ];
 }
