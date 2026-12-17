@@ -27,12 +27,10 @@
         file = "${inputs.nix-env}/miniflux.age";
         owner = "rootless-miniflux";
       };
-      #wallabag-env = {
-      #  file = "${inputs.nix-env}/wallabag-env.age";
-      #};
-      #wallabag-postgres = {
-      #  file = "${inputs.nix-env}/wallabag-postgres.age";
-      #};
+      readeck = {
+        file = "${inputs.nix-env}/readeck.age";
+        owner = "rootless-readeck";
+      };
       #scrobble = {
       #  file = "${inputs.nix-env}/scrobble.age";
       #};

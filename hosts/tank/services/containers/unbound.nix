@@ -20,9 +20,9 @@
           "immich"
           "dav"
           "rss"
+          "read"
           # TEMP disabled
           # "music"
-          # "wallabag"
           "tank"
         ];
       in

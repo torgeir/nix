@@ -228,11 +228,11 @@
     "nix-env": {
       "flake": false,
       "locked": {
-        "lastModified": 1797497205,
-        "narHash": "sha256-BP7xZFpQOBeMWaU3sM0a4FPNkPYfNwwJPsGzZ0ZHoDo=",
+        "lastModified": 1797498684,
+        "narHash": "sha256-bl4FS+lIBoJQcVJxC8G5bxbsswuRnEW3D+kOQbgnVWk=",
         "ref": "refs/heads/main",
-        "rev": "8b786792e221653167ffcbb219d2012814fef9b4",
-        "revCount": 2,
+        "rev": "8d2f097a6b206cf5a9d75f878e8b65d199d96ed7",
+        "revCount": 3,
         "type": "git",
         "url": "ssh://git@github.com/torgeir/nix-env"
       },

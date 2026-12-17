@@ -13,8 +13,8 @@
     ./unbound.nix
     ./ha.nix
     ./miniflux.nix
+    ./readeck.nix
     # TEMP disabled
     # ./navidrome.nix
-    # ./wallabag.nix
   ];
 }

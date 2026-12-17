@@ -60,20 +60,19 @@
           proxyPass = "http://127.0.0.1:8093";
         };
       };
-      # TEMP disabled: music, wallabag
+      "read.wa.gd" = {
+        useACMEHost = "wa.gd";
+        forceSSL = true;
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:8094";
+        };
+      };
+      # TEMP disabled: music
 #       "music.wa.gd" = {
 #         useACMEHost = "wa.gd";
 #         forceSSL = true;
 #         locations."/" = {
 #           proxyPass = "http://127.0.0.1:4533";
-#           proxyWebsockets = true;
-#         };
-#       };
-#       "wallabag.wa.gd" = {
-#         useACMEHost = "wa.gd";
-#         forceSSL = true;
-#         locations."/" = {
-#           proxyPass = "http://127.0.0.1:8091";
 #           proxyWebsockets = true;
 #         };
 #       };
