@@ -196,6 +196,23 @@
             };
           };
         }
+        {
+          # The rule above does not reach the Move's capture side: PipeWire keeps it
+          # at 128 x 3 (buffer 384, node.max-latency 192/44100), even after a replug.
+          # Any graph quantum above that overruns every cycle, which sounds like a
+          # phasey "laser" comb. Firefox (3600/48000) and the Sonos sinks pushed the
+          # graph to 2048. Measured 2026-12-13: 2048 ~23 errors/s, 256 ~4-9/s, 128 none.
+          # So hold the graph at 128 while the Move's input runs. A global
+          # clock.force-quantum (reaper-pw-*) overrides this; keep it <= 128 then.
+          matches = [
+            { "node.name" = "~alsa_input.usb-Ableton_Ableton_Move.*"; }
+          ];
+          actions = {
+            update-props = {
+              "node.force-quantum" = 128;
+            };
+          };
+        }
       ];
     };
   };
