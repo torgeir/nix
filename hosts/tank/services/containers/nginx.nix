@@ -67,15 +67,14 @@
           proxyPass = "http://127.0.0.1:8094";
         };
       };
-      # TEMP disabled: music
-#       "music.wa.gd" = {
-#         useACMEHost = "wa.gd";
-#         forceSSL = true;
-#         locations."/" = {
-#           proxyPass = "http://127.0.0.1:4533";
-#           proxyWebsockets = true;
-#         };
-#       };
+      "music.wa.gd" = {
+        useACMEHost = "wa.gd";
+        forceSSL = true;
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:4533";
+          proxyWebsockets = true;
+        };
+      };
       "dav.wa.gd" = {
         useACMEHost = "wa.gd";
         forceSSL = true;

@@ -31,9 +31,10 @@
         file = "${inputs.nix-env}/readeck.age";
         owner = "rootless-readeck";
       };
-      #scrobble = {
-      #  file = "${inputs.nix-env}/scrobble.age";
-      #};
+      scrobble = {
+        file = "${inputs.nix-env}/scrobble.age";
+        owner = "rootless-navidrome";
+      };
       webdav = {
         file = "${inputs.nix-env}/webdav-htpasswd.age";
         owner = "wwwrun"; # apache user

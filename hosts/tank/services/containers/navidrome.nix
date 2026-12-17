@@ -5,22 +5,37 @@
   ...
 }:
 
+# Navidrome, rootless as rootless-navidrome (n = 3). The image runs as root
+# inside, which maps to rootless-navidrome on the host, so its own data dir is
+# owned by it. The music library is only read, mounted read only, and keeps its
+# owners and modes (it's also a samba share).
+let
+  user = "rootless-navidrome";
+  data = "/fast/shared/apps/navidrome/data";
+  music = "/fast/shared/music";
+in
 {
+  imports = [ (import ../../../common/rootless.nix "navidrome" 3) ];
 
-  virtualisation.oci-containers.containers."navidrome" = {
-    image = "docker.io/deluan/navidrome:0.60.3";
+  # the dir itself only, not recursive, the music is left alone
+  systemd.tmpfiles.rules = [
+    "d ${data} 0700 ${user} ${user} -"
+  ];
+
+  virtualisation.oci-containers.containers.navidrome = {
+    image = "docker.io/deluan/navidrome:0.65.0";
     environment = {
-      "TZ" = "Europe/Oslo";
-      "LogLevel" = "INFO";
+      TZ = "Europe/Oslo";
+      ND_LOGLEVEL = "info";
+      ND_LASTFM_ENABLED = "true";
     };
+    # last.fm api key and secret, an old key, new ones need last.fm pro
     environmentFiles = [ config.age.secrets.scrobble.path ];
     volumes = [
-      "/etc/localtime:/etc/localtime:ro"
-      "/fast/shared/apps/navidrome/data:/data:rw"
-      "/fast/shared/music:/music:ro"
+      "${data}:/data"
+      "${music}:/music:ro"
     ];
-    ports = [
-      "4533:4533/tcp"
-    ];
+    # nginx in front, only on localhost
+    ports = [ "127.0.0.1:4533:4533" ];
   };
 }

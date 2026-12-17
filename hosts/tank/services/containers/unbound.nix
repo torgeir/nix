@@ -21,8 +21,7 @@
           "dav"
           "rss"
           "read"
-          # TEMP disabled
-          # "music"
+          "music"
           "tank"
         ];
       in
