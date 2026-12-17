@@ -5,11 +5,29 @@
   ...
 }:
 
+# Home Assistant, rootless as rootless-ha (n = 5). The image runs as root
+# inside, which maps to rootless-ha on the host, so the config dir is owned by
+# it. Edit the config as yourself with
+#
+#   sudoedit -u rootless-ha /fast/shared/apps/homeassistant/configuration.yaml
+#
+# The old config in /home/torgeir/homeassistant/data is no longer used.
 let
+  user = "rootless-ha";
+  data = "/fast/shared/apps/homeassistant";
   # sonoff zigbee 3.0 dongle plus, the stable name for /dev/ttyUSB0
   zigbee = "/dev/serial/by-id/usb-Silicon_Labs_Sonoff_Zigbee_3.0_USB_Dongle_Plus_0001-if00-port0";
 in
 {
+  imports = [ (import ../../../common/rootless.nix "ha" 5) ];
+
+  # the zigbee dongle is root:dialout 660
+  users.users.${user}.extraGroups = [ "dialout" ];
+
+  systemd.tmpfiles.rules = [
+    "d ${data} 0750 ${user} ${user} -"
+  ];
+
   virtualisation.oci-containers.containers."ha" = {
     # pinned, upgrade by bumping it here
     image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
@@ -18,15 +36,16 @@ in
     };
     volumes = [
       "/etc/localtime:/etc/localtime:ro"
-      "/home/torgeir/homeassistant/data:/config:rw"
+      "${data}:/config"
     ];
     # zha has /dev/ttyUSB0 stored as its path, keep it inside
     devices = [ "${zigbee}:/dev/ttyUSB0" ];
     log-driver = "journald";
-    # not privileged, only the zigbee dongle is passed in. host network for
-    # discovery (mdns, ssdp) and the homekit bridge
     extraOptions = [
+      # host network for discovery (mdns, ssdp) and the homekit bridge
       "--network=host"
+      # keep rootless-ha's dialout group, so the dongle can be opened
+      "--group-add=keep-groups"
     ];
   };
 
