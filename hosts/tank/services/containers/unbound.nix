@@ -14,16 +14,8 @@
     settings =
       let
         ip = "100.103.93.10";
-        services = [
-          "ha"
-          "hello"
-          "immich"
-          "dav"
-          "rss"
-          "read"
-          "music"
-          "tank"
-        ];
+        # every nginx vhost, so a new one resolves on the tailnet too
+        vhosts = lib.filter (name: name != "_") (lib.attrNames config.services.nginx.virtualHosts);
       in
       {
         server = {
@@ -41,7 +33,7 @@
 
           # authoritative
           local-zone = [ "\"wa.gd.\" static" ];
-          local-data = map (s: "\"${s}.wa.gd. A ${ip}\"") services;
+          local-data = map (vhost: "\"${vhost}. A ${ip}\"") vhosts;
         };
         # forward unknown other domains
         "forward-zone" = [
