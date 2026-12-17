@@ -31,37 +31,7 @@ type MachineView struct {
 	// Error says why a peer could not be reached the last time.
 	Error  string
 	Curves []Curve
-}
-
-// Trouble is true when something on the machine needs a look, for the
-// red dot on its tab.
-func (m MachineView) Trouble() bool {
-	if m.Error != "" {
-		return true
-	}
-	s := m.Snapshot
-	if s == nil {
-		return false
-	}
-	if len(s.Errors) > 0 || s.System.RebootPending {
-		return true
-	}
-	for _, pool := range s.Pools {
-		if pool.State != "ONLINE" || pool.Errors > 0 {
-			return true
-		}
-	}
-	for _, disk := range s.Disks {
-		if !disk.Passed || disk.Problems > 0 {
-			return true
-		}
-	}
-	for _, unit := range s.Units {
-		if !unit.Healthy() {
-			return true
-		}
-	}
-	return false
+	Alerts []Alert
 }
 
 // Links are the links of all machines, for the tiles at the top.
@@ -101,12 +71,23 @@ func nextOverview(ctx context.Context, cfg Config, own *Snapshot, previous *Over
 		overview.Machines = append(overview.Machines, view)
 	}
 
-	if cfg.Prometheus != "" {
-		for i := range overview.Machines {
-			overview.Machines[i].Curves = queryCurves(ctx, cfg.Prometheus, overview.Machines[i].Name)
+	for i := range overview.Machines {
+		m := &overview.Machines[i]
+		m.Alerts = findAlerts(*m)
+		if cfg.Prometheus != "" {
+			m.Curves = queryCurves(ctx, cfg.Prometheus, m.Name)
 		}
 	}
 	return overview
+}
+
+// Alerts are the alerts of all machines.
+func (o *Overview) Alerts() []Alert {
+	var alerts []Alert
+	for _, m := range o.Machines {
+		alerts = append(alerts, m.Alerts...)
+	}
+	return alerts
 }
 
 var peerClient = &http.Client{Timeout: 5 * time.Second}

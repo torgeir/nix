@@ -70,6 +70,8 @@ let
       links = lib.optionals config.services.nginx.enable vhostLinks ++ cfg.extraLinks;
       smartDir = if cfg.smart then smartDir else "";
       prometheus = if cfg.prometheus == null then "" else cfg.prometheus;
+      alertWebhook = if cfg.alerts.webhook == null then "" else cfg.alerts.webhook;
+      pageUrl = cfg.alerts.pageUrl;
     }
   );
 
@@ -145,6 +147,23 @@ in
       default = null;
       description = "Where to fetch the curves from.";
     };
+    alerts = {
+      webhook = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Home Assistant webhook url without the id, null for no pushing.";
+      };
+      webhookIdFile = mkOption {
+        type = types.nullOr types.path;
+        default = null;
+        description = "File with the secret webhook id, handed to the app as a credential.";
+      };
+      pageUrl = mkOption {
+        type = types.str;
+        default = "";
+        description = "Where the page is, the notifications link to it.";
+      };
+    };
     allowFrom = mkOption {
       type = types.listOf types.str;
       default = [ ];
@@ -160,9 +179,12 @@ in
       after = [ "network-online.target" ];
       path = [ config.systemd.package ] ++ lib.optional cfg.zfs config.boot.zfs.package;
       serviceConfig = {
-        ExecStart = "${lib.getExe home} -listen ${cfg.listenAddress}:${toString cfg.port} -config ${appConfig}";
+        ExecStart = "${lib.getExe home} -listen ${cfg.listenAddress}:${toString cfg.port} -config ${appConfig} -state /var/lib/home/alerts.json";
         Restart = "on-failure";
         DynamicUser = true;
+        # remembers which alerts were pushed
+        StateDirectory = "home";
+        LoadCredential = lib.optional (cfg.alerts.webhookIdFile != null) "webhook:${cfg.alerts.webhookIdFile}";
 
         # zpool and zfs talk to the kernel through /dev/zfs, nothing else
         DevicePolicy = "closed";

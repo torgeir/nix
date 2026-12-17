@@ -35,6 +35,12 @@
         file = "${inputs.nix-env}/scrobble.age";
         owner = "rootless-navidrome";
       };
+      # the status page pushes alerts to this Home Assistant webhook. The
+      # container reads it, the app gets it as a systemd credential.
+      home-webhook = {
+        file = "${inputs.nix-env}/home-webhook.age";
+        owner = "rootless-ha";
+      };
       webdav = {
         file = "${inputs.nix-env}/webdav-htpasswd.age";
         owner = "wwwrun"; # apache user

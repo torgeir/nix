@@ -12,7 +12,7 @@
 <body>
 <section id="tiles" hx-get="/tiles" hx-trigger="every 30s">{{template "tiles" .Tiles}}</section>
 <nav class="tabs">
-{{range .Machines}}<a href="/m/{{.Name}}"{{if eq .Name $.Selected.Name}} class="active" aria-current="page"{{end}}>{{.Name}}{{if .Trouble}} <span class="dot-inline bad" title="noe trenger en titt"></span>{{end}}</a>
+{{range .Machines}}<a href="/m/{{.Name}}"{{if eq .Name $.Selected.Name}} class="active" aria-current="page"{{end}}>{{.Name}}{{if .Alerts}} <span class="dot-inline bad" title="{{len .Alerts}} ting trenger en titt"></span>{{end}}</a>
 {{end}}
 </nav>
 <section class="machine" hx-get="/machine/{{.Selected.Name}}" hx-trigger="every 30s">{{template "machine" .Selected}}</section>
@@ -37,7 +37,11 @@
 {{if .Error}}<p class="bad">Svarer ikke{{with .Snapshot}}, sist sett {{time .Taken}}{{end}}: {{.Error}}</p>{{end}}
 {{with .Snapshot}}
 {{if .Taken.IsZero}}<p class="muted">Samler inn, siden fylles om litt.</p>{{else}}<p class="muted">Oppdatert {{time .Taken}}</p>{{end}}
-{{range .Errors}}<p class="bad">Feil: {{.}}</p>{{end}}
+{{end}}
+{{with .Alerts}}
+<ul class="alerts">
+{{range .}}<li class="{{if .Push}}bad{{else}}warn{{end}}">{{.Text}}</li>{{end}}
+</ul>
 {{end}}
 {{with .Curves}}{{template "curves" .}}{{end}}
 {{with .Snapshot}}

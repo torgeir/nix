@@ -85,6 +85,13 @@ in
       }
     ];
     prometheus = "http://127.0.0.1:${toString prometheusPort}/prometheus";
+    # home assistant runs on the host network, the automation that pushes
+    # to the phone is in automations-home.yaml in its config
+    alerts = {
+      webhook = "http://127.0.0.1:8123/api/webhook/";
+      webhookIdFile = config.age.secrets.home-webhook.path;
+      pageUrl = "https://home.wa.gd";
+    };
   };
 
   # the history of both machines. Runs as its own user, prometheus, no root

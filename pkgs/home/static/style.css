@@ -109,3 +109,5 @@ a { color: inherit; }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); font-weight: 600; }
 .bad { color: var(--bad); font-weight: 600; }
+.alerts { margin: 0.75rem 0; padding: 0.5rem 0.75rem 0.5rem 2rem; border: 1px solid currentColor; border-radius: 0.5rem; color: var(--bad); }
+.alerts li.warn { color: var(--warn); }

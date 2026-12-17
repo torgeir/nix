@@ -29,6 +29,11 @@ type Config struct {
 	Peers []Peer `json:"peers"`
 	// Prometheus is where the curves come from, empty for none.
 	Prometheus string `json:"prometheus"`
+	// AlertWebhook is the Home Assistant webhook url without its id, which
+	// is secret and comes as a systemd credential. Empty for no pushing.
+	AlertWebhook string `json:"alertWebhook"`
+	// PageURL is where the page is, for the links in the notifications.
+	PageURL string `json:"pageUrl"`
 }
 
 type Container struct {
