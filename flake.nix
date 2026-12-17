@@ -17,6 +17,8 @@
     wooz.inputs.nixpkgs.follows = "nixpkgs";
 
     agenix.url = "github:ryantm/agenix";
+    # build against the local clone instead, e.g. when github is down:
+    #   --override-input nix-env git+file://$HOME/Projects/nix-env
     nix-env.url = "git+ssh://git@github.com/torgeir/nix-env";
     nix-env.flake = false;
 
