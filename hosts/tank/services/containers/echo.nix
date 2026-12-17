@@ -27,7 +27,7 @@
   imports = [ (import ../../../common/rootless.nix "hello" 0) ];
 
   virtualisation.oci-containers.containers."hello" = {
-    image = "docker.io/traefik/whoami";
+    image = "docker.io/traefik/whoami:v1.12.0";
     extraOptions = [ "--network=web" ];
     ports = [ "8080:80" ];
   };
