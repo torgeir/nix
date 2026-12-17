@@ -11,3 +11,6 @@ pkgs/home/testdata/
 
 # plans, stay local
 plan-*
+
+# explanations made for reading, stay local
+explanations/
