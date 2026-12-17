@@ -149,9 +149,10 @@ in
     "home.wa.gd" = {
       useACMEHost = "wa.gd";
       forceSSL = true;
-      # home nets and tailscale only
+      # local nets and tailscale only
       extraConfig = ''
         allow 192.168.20.0/24;
+        allow 192.168.40.0/24;
         allow 192.168.50.0/24;
         allow 100.64.0.0/10;
         deny all;
