@@ -27,8 +27,9 @@ let
   # the postgres image runs as uid 999 inside -> 2000000000 + 4 * 65536 + 999 - 1
   pgId = "2000263142";
 
+  # all four start at once, --ignore so the ones losing the race don't fail
   createNetwork = ''
-    podman network exists immich || podman network create immich
+    podman network create --ignore immich
   '';
   # the render node only, card0 is root:video 660 and fails a rootless start
   gpu = [ "/dev/dri/renderD128" ];
