@@ -34,7 +34,7 @@
 {{end}}
 
 {{define "machine"}}
-{{if .Error}}<p class="bad">Svarer ikke{{with .Snapshot}}, sist sett {{time .Taken}}{{end}}: {{.Error}}</p>{{end}}
+{{if .Error}}<p class="bad">Svarer ikke{{with .Snapshot}}, sist sett <strong>{{time .Taken}}</strong>{{end}}: {{.Error}}</p>{{end}}
 {{with .Snapshot}}
 {{if .Taken.IsZero}}<p class="muted">Samler inn, siden fylles om litt.</p>{{else}}<p class="muted">Oppdatert {{time .Taken}}</p>{{end}}
 {{end}}
@@ -91,17 +91,15 @@
 <h2>ZFS</h2>
 {{range .Pools}}
 <h3>{{.Name}} <span class="{{if eq .State "ONLINE"}}ok{{else}}bad{{end}}">{{.State}}</span></h3>
+<p>Brukt <strong>{{bytes .Allocated}}</strong> av <strong>{{bytes .Size}}</strong>
+(<strong class="{{level (percent .Allocated .Size) 80 90}}">{{percent .Allocated .Size}} %</strong>)</p>
+<p>Fragmentering <strong>{{.Fragmentation}} %</strong></p>
+<p>Enhetsfeil <strong class="{{level .Errors 1 1}}">{{.Errors}}</strong></p>
 <p>
-{{bytes .Allocated}} av {{bytes .Size}} brukt
-(<span class="{{level (percent .Allocated .Size) 80 90}}">{{percent .Allocated .Size}} %</span>),
-fragmentering {{.Fragmentation}} %,
-<span class="{{level .Errors 1 1}}">{{.Errors}} enhetsfeil</span>.
-</p>
-<p>
-{{if eq .Scrub.State "SCANNING"}}<span class="warn">Scrub pågår.</span>
-{{else if .Scrub.State}}Siste scrub {{if eq .Scrub.State "FINISHED"}}ferdig{{else}}avbrutt{{end}} {{date .Scrub.End}},
-<span class="{{level .Scrub.Errors 1 1}}">{{.Scrub.Errors}} feil</span>.
-{{else}}<span class="warn">Aldri scrubbet.</span>{{end}}
+{{if eq .Scrub.State "SCANNING"}}<span class="warn">Scrub pågår</span>
+{{else if .Scrub.State}}Siste scrub {{if eq .Scrub.State "FINISHED"}}ferdig{{else}}avbrutt{{end}} <strong>{{date .Scrub.End}}</strong>,
+<strong class="{{level .Scrub.Errors 1 1}}">{{.Scrub.Errors}}</strong> feil
+{{else}}<span class="warn">Aldri scrubbet</span>{{end}}
 </p>
 <table>
 {{range .Devices}}<tr><td>{{indent .Depth}}{{.Name}}</td><td class="{{if eq .State "ONLINE"}}ok{{else}}bad{{end}}">{{.State}}</td></tr>{{end}}
@@ -160,13 +158,13 @@ fragmentering {{.Fragmentation}} %,
 <h2>NixOS</h2>
 {{with .System}}
 <table>
-<tr><td>Versjon</td><td>{{.NixosVersion}}</td></tr>
-<tr><td>nixpkgs</td><td class="{{level (daysSince .NixpkgsDate) 30 90}}">{{day .NixpkgsDate}}, {{age .NixpkgsDate}} gammel</td></tr>
-<tr><td>Konfigurasjon</td><td>{{.Revision}}</td></tr>
-<tr><td>Generasjon</td><td>{{.Generation}} aktiv, {{if .BootedGeneration}}{{.BootedGeneration}}{{else}}en slettet{{end}} bootet, {{.Generations}} totalt</td></tr>
-<tr><td>Kernel</td><td>{{.Kernel}}</td></tr>
+<tr><td>Versjon</td><td><strong>{{.NixosVersion}}</strong></td></tr>
+<tr><td>nixpkgs</td><td class="{{level (daysSince .NixpkgsDate) 30 90}}"><strong>{{day .NixpkgsDate}}</strong>, <strong>{{age .NixpkgsDate}}</strong> gammel</td></tr>
+<tr><td>Konfigurasjon</td><td><strong>{{.Revision}}</strong></td></tr>
+<tr><td>Generasjon</td><td><strong>{{.Generation}}</strong> aktiv, {{if .BootedGeneration}}<strong>{{.BootedGeneration}}</strong>{{else}}en slettet{{end}} bootet, <strong>{{.Generations}}</strong> totalt</td></tr>
+<tr><td>Kernel</td><td><strong>{{.Kernel}}</strong></td></tr>
 <tr><td>Reboot</td><td class="{{if .RebootPending}}warn{{else}}ok{{end}}">{{if .RebootPending}}venter, ny kernel eller initrd{{else}}ikke nødvendig{{end}}</td></tr>
-<tr><td>Oppe</td><td>{{duration .Uptime}}</td></tr>
+<tr><td>Oppe</td><td><strong>{{duration .Uptime}}</strong></td></tr>
 </table>
 {{end}}
 {{end}}
@@ -174,10 +172,9 @@ fragmentering {{.Fragmentation}} %,
 {{define "host"}}
 <h2>Maskin</h2>
 {{with .Host}}
-<p>
-Last {{decimal (index .Load 0)}} / {{decimal (index .Load 1)}} / {{decimal (index .Load 2)}} på {{.Threads}} tråder.
-Minne {{bytes (sub .MemTotal .MemAvailable)}} av {{bytes .MemTotal}} i bruk{{if .SwapTotal}}, swap {{bytes (sub .SwapTotal .SwapFree)}} av {{bytes .SwapTotal}}{{end}}.
-</p>
+<p>Last <strong>{{decimal (index .Load 0)}}</strong> / <strong>{{decimal (index .Load 1)}}</strong> / <strong>{{decimal (index .Load 2)}}</strong> på <strong>{{.Threads}}</strong> tråder</p>
+<p>Minne <strong>{{bytes (sub .MemTotal .MemAvailable)}}</strong> av <strong>{{bytes .MemTotal}}</strong> i bruk</p>
+{{if .SwapTotal}}<p>Swap <strong>{{bytes (sub .SwapTotal .SwapFree)}}</strong> av <strong>{{bytes .SwapTotal}}</strong> i bruk</p>{{end}}
 <table>
 <tr><th>Filsystem</th><th>Brukt</th><th>Størrelse</th><th></th></tr>
 {{range .Filesystems}}
