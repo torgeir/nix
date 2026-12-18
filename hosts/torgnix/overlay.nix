@@ -55,7 +55,6 @@ in
 
   # opentrack with neural-net tracker support
   opentrack = prev.opentrack.overrideAttrs (old: rec {
-    # version = "2023.3.0";
     version = "2024.1.1";
     src = final.fetchFromGitHub {
       owner = "opentrack";

@@ -93,7 +93,6 @@
   #   pulse.enable = true;
   # };
 
-  # TODO after more ram
   # zram instead of swap
   zramSwap = {
     enable = true;
@@ -156,7 +155,7 @@
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
     };
-    # only allow ssh from mgmt (vlan 50) and tailscale, not the lan
+    # only allow ssh from mgmt and tailscale, not the lan
     openFirewall = false;
   };
   networking.firewall.interfaces.eno2.allowedTCPPorts = [ 24 ];

@@ -280,7 +280,7 @@
   #
   # Run "udevadm monitor" and do what you want to monitor, e.g. plug something
   services.udev.extraRules = ''
-    # TODO vkb device cfg
+    # vkb device cfg
     SUBSYSTEM=="usb", ATTRS{idVendor}=="231d", ATTRS{idProduct}=="012c", MODE="0666"
     SUBSYSTEM=="usb", ATTRS{idVendor}=="231d", ATTRS{idProduct}=="0125", MODE="0666"
 
