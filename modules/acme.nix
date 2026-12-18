@@ -27,9 +27,13 @@ in
     security.acme.certs."wa.gd" = {
       domain = "*.wa.gd";
       #extraDomainNames = [ "*.wa.gd" ];
-      # turn off that Firewall: NAT: Port Forward on the router when this fails, and the floating block rule
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
+      # dns to other servers is redirected to a local resolver, which refuses
+      # lego's non-recursive questions to the zone's own nameservers, so check
+      # for the record through the resolver above instead
+      dnsAuthoritativePropagationCheck = false;
+      dnsRecursivePropagationCheck = true;
       environmentFile = cfg.environmentFile;
       server =
         if cfg.staging then
