@@ -2,7 +2,6 @@
 final: prev:
 
 let
-  inherit (prev) lib callPackage;
   wine = prev.wineWow64Packages.staging;
   wineWow64PackagesStaging = prev.wineWow64Packages // {
     yabridge = wine;
@@ -21,7 +20,7 @@ in
     let
       v = "GE-Proton11-6";
     in
-    prev.lib.overrideDerivation prev.proton-ge-bin (old: {
+    prev.lib.overrideDerivation prev.proton-ge-bin (_old: {
       name = "proton-ge-bin";
       version = v;
       steamDisplayName = v;

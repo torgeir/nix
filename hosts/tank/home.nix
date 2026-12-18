@@ -143,7 +143,7 @@ in
       ];
   };
 
-  services.nginx.virtualHosts = lib.genAttrs backlinked (vhost: {
+  services.nginx.virtualHosts = lib.genAttrs backlinked (_vhost: {
     locations."/".extraConfig = backlink;
   }) // {
     "home.wa.gd" = {

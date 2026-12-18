@@ -63,7 +63,7 @@ nixpkgs.legacyPackages.x86_64-linux.pkgsCross.aarch64-multiplatform.nixos {
         };
 
         nixpkgs.overlays = [
-          (self: prev: {
+          (_self: prev: {
             makeModulesClosure = x: prev.makeModulesClosure (x // { allowMissing = true; });
           })
         ];

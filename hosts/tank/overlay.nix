@@ -1,10 +1,5 @@
 { inputs, pkgs }:
-final: prev:
-
-let
-  inherit (prev) lib callPackage;
-in
-{
+_final: _prev: {
   lemonade-server = pkgs.callPackage ../../pkgs/lemonade-server/lemonade-server.nix {
     httplib = pkgs.httplib;
   };
