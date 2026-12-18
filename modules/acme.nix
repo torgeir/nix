@@ -26,12 +26,12 @@ in
     security.acme.defaults.email = "torgeir.thoresen@gmail.com";
     security.acme.certs."wa.gd" = {
       domain = "*.wa.gd";
-      #extraDomainNames = [ "*.wa.gd" ];
       dnsProvider = "cloudflare";
-      dnsResolver = "1.1.1.1:53";
-      # dns to other servers is redirected to a local resolver, which refuses
+      # the router's resolver, where all dns goes anyway
+      dnsResolver = "192.168.20.1:53";
+      # dns to other servers is redirected to that resolver, which refuses
       # lego's non-recursive questions to the zone's own nameservers, so check
-      # for the record through the resolver above instead
+      # for the record through it instead
       dnsAuthoritativePropagationCheck = false;
       dnsRecursivePropagationCheck = true;
       environmentFile = cfg.environmentFile;
