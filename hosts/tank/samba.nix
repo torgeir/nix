@@ -89,8 +89,14 @@ in
   # Ensure NetBIOS daemon starts after network and tailscaled are up.
   # NOTE: the NixOS Samba unit is `samba-nmbd` (not plain `nmbd`).
   systemd.services.samba-nmbd = {
-    after = [ "network-online.target" "tailscaled.service" ];
-    wants = [ "network-online.target" "tailscaled.service" ];
+    after = [
+      "network-online.target"
+      "tailscaled.service"
+    ];
+    wants = [
+      "network-online.target"
+      "tailscaled.service"
+    ];
   };
 
   # User for /fast/shared/maja

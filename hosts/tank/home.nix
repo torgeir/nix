@@ -107,7 +107,9 @@ in
   systemd.services.prometheus = {
     # don't start and fill the root disk when the pool isn't there
     unitConfig.RequiresMountsFor = "${metrics}/prometheus";
-    serviceConfig.BindPaths = [ "${metrics}/prometheus:/var/lib/${config.services.prometheus.stateDir}" ];
+    serviceConfig.BindPaths = [
+      "${metrics}/prometheus:/var/lib/${config.services.prometheus.stateDir}"
+    ];
   };
   services.prometheus = {
     enable = true;
@@ -143,22 +145,24 @@ in
       ];
   };
 
-  services.nginx.virtualHosts = lib.genAttrs backlinked (_vhost: {
-    locations."/".extraConfig = backlink;
-  }) // {
-    "home.wa.gd" = {
-      useACMEHost = "wa.gd";
-      forceSSL = true;
-      # local nets and tailscale only
-      extraConfig = ''
-        allow 192.168.20.0/24;
-        allow 192.168.40.0/24;
-        allow 192.168.50.0/24;
-        allow 100.64.0.0/10;
-        deny all;
-      '';
-      locations."/".proxyPass = "http://127.0.0.1:${toString config.services.home-status.port}";
-      locations."/prometheus/".proxyPass = "http://127.0.0.1:${toString prometheusPort}";
+  services.nginx.virtualHosts =
+    lib.genAttrs backlinked (_vhost: {
+      locations."/".extraConfig = backlink;
+    })
+    // {
+      "home.wa.gd" = {
+        useACMEHost = "wa.gd";
+        forceSSL = true;
+        # local nets and tailscale only
+        extraConfig = ''
+          allow 192.168.20.0/24;
+          allow 192.168.40.0/24;
+          allow 192.168.50.0/24;
+          allow 100.64.0.0/10;
+          deny all;
+        '';
+        locations."/".proxyPass = "http://127.0.0.1:${toString config.services.home-status.port}";
+        locations."/prometheus/".proxyPass = "http://127.0.0.1:${toString prometheusPort}";
+      };
     };
-  };
 }

@@ -184,7 +184,9 @@ in
         DynamicUser = true;
         # remembers which alerts were pushed
         StateDirectory = "home";
-        LoadCredential = lib.optional (cfg.alerts.webhookIdFile != null) "webhook:${cfg.alerts.webhookIdFile}";
+        LoadCredential = lib.optional (
+          cfg.alerts.webhookIdFile != null
+        ) "webhook:${cfg.alerts.webhookIdFile}";
 
         # zpool and zfs talk to the kernel through /dev/zfs, nothing else
         DevicePolicy = "closed";
@@ -250,7 +252,9 @@ in
       if config.networking.nftables.enable then
         {
           extraInputRules = ''
-            ip saddr { ${lib.concatStringsSep ", " cfg.allowFrom} } tcp dport { ${lib.concatMapStringsSep ", " toString ports} } accept
+            ip saddr { ${lib.concatStringsSep ", " cfg.allowFrom} } tcp dport { ${
+              lib.concatMapStringsSep ", " toString ports
+            } } accept
           '';
         }
       else
