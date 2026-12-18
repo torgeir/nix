@@ -20,7 +20,7 @@ let
   root = "/fast/shared/apps/immich";
   upload = "${root}/upload";
   appdata = "${root}/appdata";
-  version = "v2.5.6"; # 2026-02-13
+  version = "v3.4.3"; # 2026-12-16
 
   postgresUser = "immich";
   postgresDb = "immich";
@@ -85,15 +85,18 @@ in
     extraOptions = [ "--network-alias=immich-machine-learning" ];
     environment = {
       IMMICH_VERSION = version;
+      # the same models re-exported faster, same outputs, no jobs to re-run
+      MACHINE_LEARNING_MODEL_REVISION = "v2";
     };
     volumes = [ "${appdata}/model-cache:/cache" ];
     devices = gpu;
   };
 
-  # redis warns on start without it
+  # valkey, like upstream, only queues and cache, nothing to keep.
+  # it warns on start without overcommit.
   boot.kernel.sysctl."vm.overcommit_memory" = 1;
   virtualisation.oci-containers.containers.immich_redis = {
-    image = "docker.io/library/redis:6.2-alpine@sha256:80cc8518800438c684a53ed829c621c94afd1087aaeb59b0d4343ed3e7bcf6c5";
+    image = "docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd";
     podman.user = user;
     networks = [ "immich" ];
   };
@@ -105,7 +108,7 @@ in
   # 2. vectorchord, after upgrading to 2.5.6:
   #    ALTER SYSTEM RESET shared_preload_libraries; SELECT pg_reload_conf();
   virtualisation.oci-containers.containers.immich_postgres = {
-    image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0";
+    image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23";
     podman.user = user;
     networks = [ "immich" ];
     environment = {
