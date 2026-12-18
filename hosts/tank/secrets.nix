@@ -11,9 +11,11 @@
       };
       immich-db-password = {
         file = "${inputs.nix-env}/immich-db-password.age";
+        owner = "rootless-immich";
       };
       immich-postgres = {
         file = "${inputs.nix-env}/immich-postgres.age";
+        owner = "rootless-immich";
       };
       acme-cloudflare = {
         file = "${inputs.nix-env}/tank-acme-cf.age";

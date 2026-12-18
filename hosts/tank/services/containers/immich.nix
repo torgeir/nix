@@ -5,171 +5,123 @@
   ...
 }:
 
+# Immich photos, rootless as rootless-immich (n = 4). The server, machine
+# learning, redis and postgres all run as that user and share the immich
+# network, reaching each other by container name.
+#
+# Transposed from immich's recommended docker-compose.yml and example.env,
+# check those for changes when an upgrade misbehaves.
+#
+# After a first install, set up in the web ui:
+# - create the admin user, log in with it
+# - Machine Learning Settings > URL: http://immich_machine_learning:3003
 let
-  immichHost = "immich.wa.gd";
-  immichRoot = "/fast/shared/apps/immich";
-  immichPhotos = "${immichRoot}/upload";
-  immichAppdataRoot = "${immichRoot}/appdata";
-  immichVersion = "v2.5.6"; # 2026-02-13
+  user = "rootless-immich";
+  root = "/fast/shared/apps/immich";
+  upload = "${root}/upload";
+  appdata = "${root}/appdata";
+  version = "v2.5.6"; # 2026-02-13
 
-  postgresRoot = "${immichAppdataRoot}/pgsql";
   postgresUser = "immich";
   postgresDb = "immich";
-  dns = [
-    # Force DNS resolution to only be the podman dnsname name server; by
-    # default podman provides a resolv.conf that includes both this server and
-    # the upstream system server, causing resolutions of other pod names to be
-    # inconsistent.
-    "--dns=10.88.0.1"
-    "--dns=192.168.20.1"
-  ];
+  # the postgres image runs as uid 999 inside -> 2000000000 + 4 * 65536 + 999 - 1
+  pgId = "2000263142";
+
+  createNetwork = ''
+    podman network exists immich || podman network create immich
+  '';
+  # the render node only, card0 is root:video 660 and fails a rootless start
+  gpu = [ "/dev/dri/renderD128" ];
 in
 {
+  imports = [ (import ../../../common/rootless.nix "immich" 4) ];
 
-  # The primary source for this configuration is the recommended docker-compose installation of immich from
-  # https://immich.app/docs/install/docker-compose, which linkes to:
-  # - https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
-  # - https://github.com/immich-app/immich/releases/latest/download/example.env
-  # and has been transposed into nixos configuration here.  Those upstream files should probably be checked
-  # for serious changes if there are any upgrade problems here.
-  #
-  # After initial deployment, these in-process configurations need to be done:
-  # - create an admin user by accessing the site
-  # - login with the admin user
-  # - set the "Machine Learning Settings" > "URL" to http://immich_machine_learning:3003
-  #
-  system.activationScripts.createPodmanImmichFolders = lib.mkAfter ''
-    mkdir -p /fast/shared/apps/immich/upload
-    mkdir -p /fast/shared/apps/immich/appdata
-    mkdir -p /fast/shared/apps/immich/appdata/pgsql
-    mkdir -p /fast/shared/apps/immich/appdata/model-cache
+  # the dirs themselves only, never recursive, there are lots of photos.
+  # root inside the containers is rootless-immich on the host.
+  systemd.tmpfiles.rules = [
+    "d ${root} 0711 root root -"
+    "d ${upload} 0700 ${user} ${user} -"
+    "d ${appdata} 0711 root root -"
+    "d ${appdata}/model-cache 0700 ${user} ${user} -"
+    "d ${appdata}/pgsql 0700 ${pgId} ${pgId} -"
+  ];
 
-    chmod 755 /fast/shared/apps/immich/upload
-    chmod 755 /fast/shared/apps/immich/appdata
-    chmod 755 /fast/shared/apps/immich/appdata/model-cache
-  '';
+  # hardware acceleration for video transcoding
+  hardware.graphics.enable = true;
 
-  system.activationScripts.createPodmanImmichNetworkWeb = lib.mkAfter ''
-    if ! ${pkgs.podman}/bin/podman network exists immich; then
-      ${pkgs.podman}/bin/podman network create immich
-    fi
-  '';
-
-  virtualisation.oci-containers.containers.immich_server = {
-    ports = [ "2283:2283" ];
+  # the server, it also runs the background jobs since v2
+  virtualisation.oci-containers.containers.immich = {
+    image = "ghcr.io/immich-app/immich-server:${version}";
+    networks = [ "immich" ];
     dependsOn = [
       "immich_postgres"
       "immich_redis"
     ];
-    networks = [ "immich" ];
-    image = "ghcr.io/immich-app/immich-server:${immichVersion}";
-    extraOptions = [
-      "--pull=newer"
-    ]
-    ++ dns;
-    cmd = [
-      "start.sh"
-      "immich"
-    ];
+    # nginx in front, only on localhost
+    ports = [ "127.0.0.1:2283:2283" ];
     environment = {
-      IMMICH_VERSION = immichVersion;
+      IMMICH_VERSION = version;
       DB_HOSTNAME = "immich_postgres";
       DB_USERNAME = postgresUser;
       DB_DATABASE_NAME = postgresDb;
       REDIS_HOSTNAME = "immich_redis";
-    };
-    # DB_PASSWORD
-    environmentFiles = [ config.age.secrets.immich-db-password.path ];
-    volumes = [
-      "${immichPhotos}:/usr/src/app/upload"
-      "/etc/localtime:/etc/localtime:ro"
-    ];
-    devices = [ "/dev/dri" ]; # hw acc
-  };
-
-  virtualisation.oci-containers.containers.immich_microservices = {
-    dependsOn = [
-      "immich_postgres"
-      "immich_redis"
-    ];
-    networks = [ "immich" ];
-    image = "ghcr.io/immich-app/immich-server:${immichVersion}";
-    extraOptions = [
-      "--pull=newer"
-    ]
-    ++ dns;
-    cmd = [
-      "start.sh"
-      "microservices"
-    ];
-    environment = {
-      IMMICH_VERSION = immichVersion;
-      DB_HOSTNAME = "immich_postgres";
-      DB_USERNAME = postgresUser;
-      DB_DATABASE_NAME = postgresDb;
-      REDIS_HOSTNAME = "immich_redis";
-      # this can't be changed?
       IMMICH_MACHINE_LEARNING_URL = "http://immich-machine-learning:3003";
     };
     # DB_PASSWORD
     environmentFiles = [ config.age.secrets.immich-db-password.path ];
     volumes = [
-      "${immichPhotos}:/usr/src/app/upload"
+      "${upload}:/usr/src/app/upload"
       "/etc/localtime:/etc/localtime:ro"
     ];
-    devices = [ "/dev/dri" ]; # hw acc
+    devices = gpu;
   };
-
-  # hardware acceleration, needs hardware.graphics.enable = true;
-  hardware.graphics.enable = true;
 
   virtualisation.oci-containers.containers.immich_machine_learning = {
+    image = "ghcr.io/immich-app/immich-machine-learning:${version}";
+    podman.user = user;
     networks = [ "immich" ];
-    image = "ghcr.io/immich-app/immich-machine-learning:${immichVersion}";
-    extraOptions = [
-      "--pull=newer"
-      "--network-alias=immich-machine-learning"
-    ];
+    # the url set in the web ui uses the container name, this one the env above
+    extraOptions = [ "--network-alias=immich-machine-learning" ];
     environment = {
-      IMMICH_VERSION = immichVersion;
+      IMMICH_VERSION = version;
     };
-    volumes = [
-      "${immichAppdataRoot}/model-cache:/cache"
-    ];
-    devices = [ "/dev/dri" ]; # hw acc
+    volumes = [ "${appdata}/model-cache:/cache" ];
+    devices = gpu;
   };
 
-  # make redis happy, or else it warns on start
+  # redis warns on start without it
   boot.kernel.sysctl."vm.overcommit_memory" = 1;
   virtualisation.oci-containers.containers.immich_redis = {
+    image = "docker.io/library/redis:6.2-alpine@sha256:80cc8518800438c684a53ed829c621c94afd1087aaeb59b0d4343ed3e7bcf6c5";
+    podman.user = user;
     networks = [ "immich" ];
-    image = "redis:6.2-alpine@sha256:80cc8518800438c684a53ed829c621c94afd1087aaeb59b0d4343ed3e7bcf6c5";
   };
 
-  # 1. first time, needed to run
-  # podman exec -it immich_postgres bash
-  # psql -U immich -d immich -c "ALTER SYSTEM SET shared_preload_libraries = 'vectors.so'"
-  # it should output "ALTER SYSTEM"
-  #
-  # 2.moving to vectorchord from tensorchord/pgvecto-rs:pg14-v0.2.0 after upgrading to 2.5.6 needed
-  # podman exec -it immich_postgres bash
-  # ALTER SYSTEM RESET shared_preload_libraries;
-  # SELECT pg_reload_conf();
+  # History of manual steps in the database, inside
+  # `podman exec -it immich_postgres psql -U immich -d immich`:
+  # 1. first install, pgvecto-rs:
+  #    ALTER SYSTEM SET shared_preload_libraries = 'vectors.so';
+  # 2. vectorchord, after upgrading to 2.5.6:
+  #    ALTER SYSTEM RESET shared_preload_libraries; SELECT pg_reload_conf();
   virtualisation.oci-containers.containers.immich_postgres = {
-    networks = [ "immich" ];
     image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0";
+    podman.user = user;
+    networks = [ "immich" ];
     environment = {
       POSTGRES_USER = postgresUser;
       POSTGRES_DB = postgresDb;
     };
     # POSTGRES_PASSWORD, same as DB_PASSWORD
     environmentFiles = [ config.age.secrets.immich-postgres.path ];
-    volumes = [
-      "${postgresRoot}:/var/lib/postgresql/data"
-    ];
+    volumes = [ "${appdata}/pgsql:/var/lib/postgresql/data" ];
     extraOptions = [
       "--network-alias=immich-postgres"
       "--shm-size=128m"
     ];
   };
+
+  systemd.services.podman-immich.preStart = createNetwork;
+  systemd.services.podman-immich_machine_learning.preStart = createNetwork;
+  systemd.services.podman-immich_redis.preStart = createNetwork;
+  systemd.services.podman-immich_postgres.preStart = createNetwork;
 }
