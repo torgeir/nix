@@ -81,7 +81,7 @@
 {{range .Links}}
 <tr>
 <td><a href="{{.URL}}">{{.Name}}</a></td>
-<td class="{{if .Up}}ok{{else}}bad{{end}}">{{.Status}}</td>
+<td class="wrap {{if .Up}}ok{{else}}bad{{end}}">{{.Status}}</td>
 <td>{{if not .CertExpiry.IsZero}}{{$d := days .CertExpiry}}<span class="{{if lt $d 7}}bad{{else if lt $d 14}}warn{{else}}ok{{end}}">{{$d}} dager</span>{{end}}</td>
 </tr>
 {{end}}
@@ -146,7 +146,7 @@
 {{range .Units}}
 <tr>
 <td>{{if .Container}}{{.Container}}{{else}}{{.Name}}{{end}}</td>
-<td class="muted" title="{{.Image}}">{{shortImage .Image}}</td>
+<td class="muted wrap" title="{{.Image}}">{{shortImage .Image}}</td>
 <td class="{{if .Healthy}}ok{{else}}bad{{end}}">{{if .Loaded}}{{.Active}} ({{.Sub}}){{else}}finnes ikke{{end}}</td>
 <td>{{if not .Since.IsZero}}{{age .Since}}{{end}}</td>
 <td class="{{level .Restarts 1 5}}">{{.Restarts}}</td>
@@ -158,7 +158,7 @@
 {{define "system"}}
 <h2>NixOS</h2>
 {{with .System}}
-<table>
+<table class="text">
 <tr><td>Versjon</td><td><strong>{{.NixosVersion}}</strong></td></tr>
 <tr><td>nixpkgs</td><td class="{{level (daysSince .NixpkgsDate) 30 90}}"><strong>{{day .NixpkgsDate}}</strong>, <strong>{{age .NixpkgsDate}}</strong> gammel</td></tr>
 <tr><td>Konfigurasjon</td><td><strong>{{.Revision}}</strong></td></tr>

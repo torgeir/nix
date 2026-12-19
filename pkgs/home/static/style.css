@@ -35,7 +35,11 @@ body {
 /* a cell may not push its column wider than the grid gives it */
 .grid > div { min-width: 0; }
 .grid > .wide { grid-column: 1 / -1; }
-td { overflow-wrap: anywhere; }
+/* numbers, units and states stay on one line. The names in the first
+   column break where they must, long device names too, and so do the
+   cells marked wrap. */
+td { white-space: nowrap; }
+td:first-child, td.wrap, .text td { white-space: normal; overflow-wrap: anywhere; }
 .tabs {
   display: flex;
   gap: 0.25rem;
