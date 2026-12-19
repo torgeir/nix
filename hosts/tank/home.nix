@@ -79,6 +79,8 @@ in
       "prometheus.service"
       "authelia-main.service"
       "grafana.service"
+      "loki.service"
+      "vector.service"
     ];
     filesystems = [
       "/"

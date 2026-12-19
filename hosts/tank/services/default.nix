@@ -10,6 +10,7 @@
     ./containers
     ./authelia.nix
     ./grafana.nix
+    ./logs.nix
   ];
 
   extraServices.podman.enable = true;
