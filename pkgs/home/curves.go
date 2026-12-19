@@ -33,7 +33,8 @@ var curveQueries = []struct {
 	query       string
 }{
 	{"CPU", "%", 0, `100 * (1 - avg(rate(node_cpu_seconds_total{machine="%[1]s",mode="idle"}[5m])))`},
-	{"Minne", "%", 0, `100 * (1 - node_memory_MemAvailable_bytes{machine="%[1]s"} / node_memory_MemTotal_bytes{machine="%[1]s"})`},
+	// the zfs cache above its minimum is free to take, as in readArcFree
+	{"Minne", "%", 0, `100 * (1 - (sum(node_memory_MemAvailable_bytes{machine="%[1]s"}) + (sum(clamp_min(node_zfs_arc_size{machine="%[1]s"} - node_zfs_arc_c_min{machine="%[1]s"}, 0)) or vector(0))) / sum(node_memory_MemTotal_bytes{machine="%[1]s"}))`},
 	{"Nett", "MB/s", 1, `sum(rate(node_network_receive_bytes_total{machine="%[1]s",device=~"en.*|eth.*"}[5m]) + rate(node_network_transmit_bytes_total{machine="%[1]s",device=~"en.*|eth.*"}[5m])) / 1e6`},
 	{"Disk /", "%", 0, `100 * (1 - node_filesystem_avail_bytes{machine="%[1]s",mountpoint="/"} / node_filesystem_size_bytes{machine="%[1]s",mountpoint="/"})`},
 	{"Varmest", "°C", 20, `max(node_hwmon_temp_celsius{machine="%[1]s"})`},

@@ -14,9 +14,11 @@ import (
 // Host is load, memory, disk space and network right now. Prometheus
 // keeps the history of these through node_exporter.
 type Host struct {
-	Load         [3]float64
-	Threads      int
-	MemTotal     int64
+	Load     [3]float64
+	Threads  int
+	MemTotal int64
+	// MemAvailable counts the zfs cache above its minimum as available, as
+	// zfs gives it back when programs need it. The kernel counts it as used.
 	MemAvailable int64
 	SwapTotal    int64
 	SwapFree     int64
@@ -55,7 +57,7 @@ func readHost(filesystems, interfaces []string) (Host, error) {
 		return host, err
 	}
 	host.MemTotal = meminfo["MemTotal"]
-	host.MemAvailable = meminfo["MemAvailable"]
+	host.MemAvailable = meminfo["MemAvailable"] + readArcFree()
 	host.SwapTotal = meminfo["SwapTotal"]
 	host.SwapFree = meminfo["SwapFree"]
 
@@ -99,6 +101,31 @@ func readMeminfo() (map[string]int64, error) {
 		meminfo[strings.TrimSuffix(fields[0], ":")] = kib * 1024
 	}
 	return meminfo, scanner.Err()
+}
+
+// readArcFree is how much the zfs cache can shrink, 0 without zfs.
+func readArcFree() int64 {
+	arcstats, err := os.ReadFile("/proc/spl/kstat/zfs/arcstats")
+	if err != nil {
+		return 0
+	}
+	return arcFree(string(arcstats))
+}
+
+// arcFree reads the cache's size and minimum from arcstats' "name type
+// value" lines.
+func arcFree(arcstats string) int64 {
+	stats := map[string]int64{}
+	for line := range strings.Lines(arcstats) {
+		fields := strings.Fields(line)
+		if len(fields) != 3 {
+			continue
+		}
+		if v, err := strconv.ParseInt(fields[2], 10, 64); err == nil {
+			stats[fields[0]] = v
+		}
+	}
+	return max(0, stats["size"]-stats["c_min"])
 }
 
 // readInterface reads an interface from /sys. A missing interface is shown
