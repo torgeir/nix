@@ -113,9 +113,40 @@ in
             replace(replace(unit, r'^session-\d+\.scope$', "session"), r'\.(service|scope)$', "")
           }
 
-          levels = ["emergency", "alert", "critical", "error", "warning", "notice", "info", "debug"]
-          priority = to_int(.PRIORITY) ?? 6
-          level = get(levels, [priority]) ?? "info"
+          # the level the line names itself, the journal's priority is only
+          # stdout or stderr for the containers. Tried in turn:
+          #
+          #   level=error, "level":"INFO"    logfmt and json
+          #   ... ERROR (, LOG:, INFO ...    a word in capitals early on
+          #   [error]                        nginx
+          words = {
+            "emerg": "emergency", "emergency": "emergency", "alert": "alert",
+            "crit": "critical", "critical": "critical", "fatal": "critical", "panic": "critical",
+            "err": "error", "error": "error", "warn": "warning", "warning": "warning",
+            "notice": "notice", "info": "info", "log": "info", "debug": "debug", "trace": "debug",
+          }
+          head = truncate(message, 100)
+          level = null
+          m, err = parse_regex(message, r'\blevel"?\s*[=:]\s*"?(?P<l>[A-Za-z]+)')
+          if err == null {
+            level = get(words, [downcase(string!(m.l))]) ?? null
+          }
+          if level == null {
+            m, err = parse_regex(head, r'(?:^|[\s\]])(?P<l>EMERG|ALERT|CRITICAL|CRIT|FATAL|PANIC|ERROR|WARNING|WARN|NOTICE|INFO|LOG|DEBUG|TRACE)\b')
+            if err == null {
+              level = get(words, [downcase(string!(m.l))]) ?? null
+            }
+          }
+          if level == null {
+            m, err = parse_regex(head, r'\[(?P<l>emerg|alert|crit|error|warn|notice|info|debug)\]')
+            if err == null {
+              level = get(words, [string!(m.l)]) ?? null
+            }
+          }
+          if level == null {
+            levels = ["emergency", "alert", "critical", "error", "warning", "notice", "info", "debug"]
+            level = get(levels, [to_int(.PRIORITY) ?? 6]) ?? "info"
+          }
 
           . = {
             "timestamp": .timestamp,
