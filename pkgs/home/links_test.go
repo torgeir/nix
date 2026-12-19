@@ -88,3 +88,16 @@ func TestFetchIconSkipsLogin(t *testing.T) {
 		t.Error("took the login's icon")
 	}
 }
+
+func TestIconURLChangesWithIcon(t *testing.T) {
+	icons := NewIcons()
+	if got := icons.URL("music"); got != "" {
+		t.Errorf("url without an icon: %q", got)
+	}
+	icons.icons["music"] = Icon{ContentType: "image/png", Body: []byte("old")}
+	old := icons.URL("music")
+	icons.icons["music"] = Icon{ContentType: "image/png", Body: []byte("new")}
+	if now := icons.URL("music"); now == old || !strings.HasPrefix(now, "/icon/music?v=") {
+		t.Errorf("url %q after %q", now, old)
+	}
+}

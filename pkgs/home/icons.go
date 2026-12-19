@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"net/http"
@@ -38,9 +40,15 @@ func (i *Icons) Get(name string) (Icon, bool) {
 	return icon, ok
 }
 
-func (i *Icons) Has(name string) bool {
-	_, ok := i.Get(name)
-	return ok
+// URL is where the page loads a link's icon, empty without one. It names
+// the icon's content, so a browser fetches a new icon and keeps an old one.
+func (i *Icons) URL(name string) string {
+	icon, ok := i.Get(name)
+	if !ok {
+		return ""
+	}
+	sum := sha256.Sum256(icon.Body)
+	return "/icon/" + url.PathEscape(name) + "?v=" + hex.EncodeToString(sum[:4])
 }
 
 // FetchMissing fetches the icons not fetched yet.

@@ -24,7 +24,7 @@
 <nav class="tiles">
 {{range .}}
 <a class="tile" href="{{.URL}}" title="{{.Status}}">
-{{if hasIcon .Name}}<img src="/icon/{{.Name}}" alt="" width="40" height="40" loading="lazy">{{else}}<span class="letter">{{slice .Name 0 1}}</span>{{end}}
+{{with iconURL .Name}}<img src="{{.}}" alt="" width="40" height="40" loading="lazy">{{else}}<span class="letter">{{slice .Name 0 1}}</span>{{end}}
 <span>{{.Name}}</span>
 {{if not .Up}}<span class="dot bad" title="{{.Status}}"></span>
 {{else if not .CertExpiry.IsZero}}{{if lt (days .CertExpiry) 14}}<span class="dot warn" title="sertifikatet går ut om {{days .CertExpiry}} dager"></span>{{end}}{{end}}

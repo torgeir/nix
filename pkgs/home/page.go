@@ -28,7 +28,7 @@ type state struct {
 // The page reloads two kinds of parts: the tiles and the open machine.
 func routes(st *state) (http.Handler, error) {
 	funcs := maps.Clone(templateFuncs)
-	funcs["hasIcon"] = st.icons.Has
+	funcs["iconURL"] = st.icons.URL
 	tmpl, err := template.New("").Funcs(funcs).ParseFS(files, "templates/*.html")
 	if err != nil {
 		return nil, err
@@ -75,7 +75,8 @@ func routes(st *state) (http.Handler, error) {
 		// an svg from a service must not run scripts on this page's origin
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Cache-Control", "max-age=86400")
+		// the url changes with the icon, see Icons.URL
+		w.Header().Set("Cache-Control", "max-age=31536000, immutable")
 		w.Write(icon.Body)
 	})
 	mux.HandleFunc("GET /snapshot.json", func(w http.ResponseWriter, r *http.Request) {
