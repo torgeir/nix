@@ -23,6 +23,7 @@ let
     "ha.wa.gd"
     "hello.wa.gd"
     "immich.wa.gd"
+    "metrics.wa.gd"
     "music.wa.gd"
     "read.wa.gd"
     "rss.wa.gd"
@@ -71,6 +72,7 @@ in
       "smartd.service"
       "prometheus.service"
       "authelia-main.service"
+      "grafana.service"
     ];
     filesystems = [
       "/"

@@ -24,7 +24,7 @@ let
   secret = file: config.age.secrets.${file}.path;
 
   # the services logging in with oidc. Each has the digest of its client
-  # secret in authelia-<id>.age, and a container of the same name.
+  # secret in authelia-<id>.age. Most run in a container of the same name.
   oidcClients = [
     {
       id = "immich";
@@ -49,6 +49,17 @@ let
       name = "Miniflux";
       redirects = [ "https://rss.wa.gd/oauth2/oidc/callback" ];
       authMethod = "client_secret_basic";
+    }
+    {
+      id = "grafana";
+      name = "Grafana";
+      redirects = [ "https://metrics.wa.gd/login/generic_oauth" ];
+      # admins is mapped to grafana's admin role, see grafana.nix
+      scopes = [ "groups" ];
+      authMethod = "client_secret_basic";
+      pkce = true;
+      # a plain service, see grafana.nix
+      container = false;
     }
   ];
 
@@ -75,26 +86,33 @@ let
       ) oidcClients)
       (
         builtins.toJSON {
-          identity_providers.oidc.clients = map (c: {
-            client_id = c.id;
-            client_name = c.name;
-            client_secret = "@secret-${c.id}@";
-            public = false;
-            authorization_policy = "two_factor";
-            consent_mode = "implicit";
-            redirect_uris = c.redirects;
-            scopes = [
-              "openid"
-              "profile"
-              "email"
-            ]
-            ++ c.scopes or [ ];
-            response_types = [ "code" ];
-            grant_types = [ "authorization_code" ];
-            access_token_signed_response_alg = "none";
-            userinfo_signed_response_alg = "none";
-            token_endpoint_auth_method = c.authMethod;
-          }) oidcClients;
+          identity_providers.oidc.clients = map (
+            c:
+            {
+              client_id = c.id;
+              client_name = c.name;
+              client_secret = "@secret-${c.id}@";
+              public = false;
+              authorization_policy = "two_factor";
+              consent_mode = "implicit";
+              redirect_uris = c.redirects;
+              scopes = [
+                "openid"
+                "profile"
+                "email"
+              ]
+              ++ c.scopes or [ ];
+              response_types = [ "code" ];
+              grant_types = [ "authorization_code" ];
+              access_token_signed_response_alg = "none";
+              userinfo_signed_response_alg = "none";
+              token_endpoint_auth_method = c.authMethod;
+            }
+            // lib.optionalAttrs (c.pkce or false) {
+              require_pkce = true;
+              pkce_challenge_method = "S256";
+            }
+          ) oidcClients;
         }
       )
   );
@@ -202,9 +220,11 @@ in
   # through the router it is tank's own address, which rootless podman also
   # gives the container itself, so the request never leaves it. host-gateway
   # is an address podman sends on to tank.
-  virtualisation.oci-containers.containers = lib.genAttrs (map (c: c.id) oidcClients) (_: {
-    extraOptions = [ "--add-host=auth.wa.gd:host-gateway" ];
-  });
+  virtualisation.oci-containers.containers =
+    lib.genAttrs (map (c: c.id) (lib.filter (c: c.container or true) oidcClients))
+      (_: {
+        extraOptions = [ "--add-host=auth.wa.gd:host-gateway" ];
+      });
 
   age.secrets = lib.listToAttrs (
     map (c: {

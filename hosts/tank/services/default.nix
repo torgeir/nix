@@ -9,6 +9,7 @@
   imports = [
     ./containers
     ./authelia.nix
+    ./grafana.nix
   ];
 
   extraServices.podman.enable = true;
