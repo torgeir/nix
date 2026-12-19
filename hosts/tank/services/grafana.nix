@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   inputs,
   ...
 }:
@@ -69,6 +70,15 @@ in
         check_for_plugin_updates = false;
       };
     };
+
+    provision.dashboards.settings.providers = [
+      {
+        name = "tank";
+        # changes in grafana are lost at the next deploy, save a copy
+        allowUiUpdates = false;
+        options.path = pkgs.writeTextDir "maskiner.json" (builtins.toJSON (import ./grafana-machines.nix));
+      }
+    ];
 
     provision.datasources.settings.datasources = [
       {
