@@ -43,6 +43,18 @@
         file = "${inputs.nix-env}/home-webhook.age";
         owner = "rootless-ha";
       };
+      # authelia gets these as systemd credentials, read by root. Only the
+      # users file is read by authelia itself.
+      authelia-jwt.file = "${inputs.nix-env}/authelia-jwt.age";
+      authelia-session.file = "${inputs.nix-env}/authelia-session.age";
+      authelia-storage.file = "${inputs.nix-env}/authelia-storage.age";
+      authelia-oidc-hmac.file = "${inputs.nix-env}/authelia-oidc-hmac.age";
+      authelia-oidc-key.file = "${inputs.nix-env}/authelia-oidc-key.age";
+      authelia-immich.file = "${inputs.nix-env}/authelia-immich.age";
+      authelia-users = {
+        file = "${inputs.nix-env}/authelia-users.age";
+        owner = "authelia-main";
+      };
       webdav = {
         file = "${inputs.nix-env}/webdav-htpasswd.age";
         owner = "wwwrun"; # apache user

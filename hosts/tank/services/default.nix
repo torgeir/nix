@@ -8,6 +8,7 @@
 {
   imports = [
     ./containers
+    ./authelia.nix
   ];
 
   extraServices.podman.enable = true;

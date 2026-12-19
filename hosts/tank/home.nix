@@ -59,6 +59,7 @@ in
     zfs = true;
     smart = true;
     lastLinks = [
+      "auth"
       "dav"
       "hello"
       "tank"
@@ -69,6 +70,7 @@ in
       "zfs-zed.service"
       "smartd.service"
       "prometheus.service"
+      "authelia-main.service"
     ];
     filesystems = [
       "/"
