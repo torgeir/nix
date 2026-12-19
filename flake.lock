@@ -50,6 +50,26 @@
         "type": "github"
       }
     },
+    "audiofuse-cli": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797665002,
+        "narHash": "sha256-RK374HvtgRzfFoQsvPsmR61lyuCRvKN8XU8OVLWmsvg=",
+        "owner": "torgeir",
+        "repo": "audiofuse-cli",
+        "rev": "7780be3beebc40b582076512e17da9ee878258af",
+        "type": "github"
+      },
+      "original": {
+        "owner": "torgeir",
+        "repo": "audiofuse-cli",
+        "type": "github"
+      }
+    },
     "basecamp": {
       "inputs": {
         "nixpkgs": [
@@ -408,6 +428,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "audiofuse-cli": "audiofuse-cli",
         "deploy-rs": "deploy-rs",
         "dotfiles": "dotfiles",
         "home-manager": "home-manager",

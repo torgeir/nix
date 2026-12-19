@@ -37,6 +37,11 @@
 
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/develop";
     nixos-raspberrypi.inputs.nixpkgs.follows = "nixpkgs";
+
+    # build against the local clone instead:
+    #   --override-input audiofuse-cli git+file://$HOME/Projects/audiofuse-cli
+    audiofuse-cli.url = "github:torgeir/audiofuse-cli";
+    audiofuse-cli.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -55,6 +60,7 @@
       dotfiles,
       m3ta-nixpkgs,
       nixos-raspberrypi,
+      audiofuse-cli,
     }:
     rec {
 

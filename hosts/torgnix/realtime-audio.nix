@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -294,6 +295,9 @@
     ACTION=="remove", SUBSYSTEM=="usb", DRIVERS=="usb", ATTRS{idVendor}=="1c75", ATTRS{idProduct}=="af02", RUN+="${pkgs.systemd}/bin/systemctl --no-block stop dhcpcd.service"
     ACTION=="add", SUBSYSTEM=="usb", DRIVERS=="usb", ATTRS{idVendor}=="1c75", ATTRS{idProduct}=="af02", RUN+="${pkgs.systemd}/bin/systemctl --no-block restart dhcpcd.service"
 
+    # let audiofuse-cli talk to the arturia audiofuse without sudo
+    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="1c75", ATTRS{idProduct}=="af02", MODE="0660", GROUP="audio"
+
     # prevent ps4 touchpad acting as mouse
     # usb
     #ACTION=="add|change", ATTRS{name}=="Sony Interactive Entertainment Wireless Controller Touchpad", ENV{LIBINPUT_IGNORE_DEVICE}="1"
@@ -413,6 +417,9 @@
 
   environment.systemPackages = with pkgs; [
     perf
+
+    # e.g. audiofuse-cli --set phono=on
+    inputs.audiofuse-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     cpuset
 
