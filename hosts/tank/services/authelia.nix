@@ -144,11 +144,11 @@ in
         }
       ];
 
-      # one hour locked out after five wrong logins in ten minutes
+      # ten minutes locked out after five wrong logins in ten minutes
       regulation = {
         max_retries = 5;
         find_time = "10m";
-        ban_time = "1h";
+        ban_time = "10m";
       };
 
       storage.local.path = "${state}/db.sqlite3";
