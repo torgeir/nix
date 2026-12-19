@@ -136,13 +136,17 @@ in
       # every client asks for password and one-time code
       access_control.default_policy = "two_factor";
 
-      session.cookies = [
-        {
-          domain = "wa.gd";
-          authelia_url = "https://auth.wa.gd";
-          remember_me = "3M";
-        }
-      ];
+      session = {
+        cookies = [
+          {
+            domain = "wa.gd";
+            authelia_url = "https://auth.wa.gd";
+            remember_me = "3M";
+          }
+        ];
+        # kept in valkey, not in memory, so a restart doesn't log everyone out
+        redis.host = config.services.redis.servers.authelia.unixSocket;
+      };
 
       # ten minutes locked out after five wrong logins in ten minutes
       regulation = {
@@ -156,7 +160,23 @@ in
     };
   };
 
+  # The logins, on disk. Only a socket, no port, readable by its group,
+  # every change written within a second.
+  services.redis = {
+    # for every redis on tank, this is the only one
+    package = pkgs.valkey;
+    # immich.nix already sets vm.overcommit_memory for its own valkey
+    vmOverCommit = false;
+    servers.authelia = {
+      enable = true;
+      appendOnly = true;
+    };
+  };
+  users.users.${user}.extraGroups = [ config.services.redis.servers.authelia.group ];
+
   systemd.services.${user} = {
+    requires = [ "redis-authelia.service" ];
+    after = [ "redis-authelia.service" ];
     # agenix keeps the paths when a secret changes, so a hash of each one
     # restarts authelia when it is rotated. Not the path in the nix store,
     # that changes with every other file in nix-env too.
