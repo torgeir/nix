@@ -195,6 +195,8 @@ in
   title = "Maskiner";
   timezone = "browser";
   refresh = "1m";
+  # the cursor and the tooltip in every graph at once
+  graphTooltip = 2;
   time = {
     from = "now-24h";
     to = "now";
