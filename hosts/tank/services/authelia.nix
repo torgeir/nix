@@ -58,6 +58,14 @@ let
       scopes = [ "groups" ];
       authMethod = "client_secret_basic";
       pkce = true;
+      # grafana reads the role from the token it gets at login, without
+      # asking authelia for the rest
+      idTokenClaims = [
+        "groups"
+        "email"
+        "preferred_username"
+        "name"
+      ];
       # a plain service, see grafana.nix
       container = false;
     }
@@ -86,6 +94,12 @@ let
       ) oidcClients)
       (
         builtins.toJSON {
+          identity_providers.oidc.claims_policies = lib.listToAttrs (
+            map (c: {
+              name = c.id;
+              value.id_token = c.idTokenClaims;
+            }) (lib.filter (c: c ? idTokenClaims) oidcClients)
+          );
           identity_providers.oidc.clients = map (
             c:
             {
@@ -112,6 +126,7 @@ let
               require_pkce = true;
               pkce_challenge_method = "S256";
             }
+            // lib.optionalAttrs (c ? idTokenClaims) { claims_policy = c.id; }
           ) oidcClients;
         }
       )
