@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +18,9 @@ type Curve struct {
 	Title  string
 	Unit   string
 	Values []float64
+	// MinSpan is the smallest range the curve is drawn over, so a change of
+	// a degree or two stays a nearly flat line instead of filling the height.
+	MinSpan float64
 	// Error says why the curve is empty.
 	Error string
 }
@@ -24,13 +28,15 @@ type Curve struct {
 // curveQueries are the curves shown per machine. %[1]s is the machine name,
 // the label prometheus puts on everything it fetches from it.
 var curveQueries = []struct {
-	title, unit, query string
+	title, unit string
+	minSpan     float64
+	query       string
 }{
-	{"CPU", "%", `100 * (1 - avg(rate(node_cpu_seconds_total{machine="%[1]s",mode="idle"}[5m])))`},
-	{"Minne", "%", `100 * (1 - node_memory_MemAvailable_bytes{machine="%[1]s"} / node_memory_MemTotal_bytes{machine="%[1]s"})`},
-	{"Nett", "MB/s", `sum(rate(node_network_receive_bytes_total{machine="%[1]s",device=~"en.*|eth.*"}[5m]) + rate(node_network_transmit_bytes_total{machine="%[1]s",device=~"en.*|eth.*"}[5m])) / 1e6`},
-	{"Disk /", "%", `100 * (1 - node_filesystem_avail_bytes{machine="%[1]s",mountpoint="/"} / node_filesystem_size_bytes{machine="%[1]s",mountpoint="/"})`},
-	{"Varmest", "°C", `max(node_hwmon_temp_celsius{machine="%[1]s"})`},
+	{"CPU", "%", 0, `100 * (1 - avg(rate(node_cpu_seconds_total{machine="%[1]s",mode="idle"}[5m])))`},
+	{"Minne", "%", 0, `100 * (1 - node_memory_MemAvailable_bytes{machine="%[1]s"} / node_memory_MemTotal_bytes{machine="%[1]s"})`},
+	{"Nett", "MB/s", 1, `sum(rate(node_network_receive_bytes_total{machine="%[1]s",device=~"en.*|eth.*"}[5m]) + rate(node_network_transmit_bytes_total{machine="%[1]s",device=~"en.*|eth.*"}[5m])) / 1e6`},
+	{"Disk /", "%", 0, `100 * (1 - node_filesystem_avail_bytes{machine="%[1]s",mountpoint="/"} / node_filesystem_size_bytes{machine="%[1]s",mountpoint="/"})`},
+	{"Varmest", "°C", 20, `max(node_hwmon_temp_celsius{machine="%[1]s"})`},
 }
 
 const (
@@ -44,7 +50,7 @@ func queryCurves(ctx context.Context, prometheus, machine string) []Curve {
 	end := time.Now()
 	curves := make([]Curve, 0, len(curveQueries))
 	for _, q := range curveQueries {
-		curve := Curve{Title: q.title, Unit: q.unit}
+		curve := Curve{Title: q.title, Unit: q.unit, MinSpan: q.minSpan}
 		values, err := queryRange(ctx, prometheus, fmt.Sprintf(q.query, machine), end.Add(-curveRange), end)
 		if err != nil {
 			curve.Error = err.Error()
@@ -117,6 +123,14 @@ func (c Curve) Last() float64 {
 	return c.Values[len(c.Values)-1]
 }
 
+// Min is the lowest value.
+func (c Curve) Min() float64 {
+	if len(c.Values) == 0 {
+		return 0
+	}
+	return slices.Min(c.Values)
+}
+
 // curveWidth and curveHeight are the svg viewBox the line is drawn in.
 const (
 	curveWidth  = 120
@@ -125,17 +139,16 @@ const (
 
 // Points places the values in the viewBox, the lowest value at the bottom.
 // Percent curves keep 0 to 100, so a flat 50 % doesn't look like a peak.
+// Narrower than MinSpan, the range reaches down from the highest value.
 func (c Curve) Points() string {
 	if len(c.Values) < 2 {
 		return ""
 	}
-	low, high := c.Values[0], c.Values[0]
-	for _, v := range c.Values {
-		low, high = min(low, v), max(high, v)
-	}
+	low, high := slices.Min(c.Values), slices.Max(c.Values)
 	if c.Unit == "%" {
 		low, high = 0, 100
 	}
+	low = min(low, high-c.MinSpan)
 	if high == low {
 		high = low + 1
 	}

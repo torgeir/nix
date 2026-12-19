@@ -180,7 +180,7 @@ func TestPage(t *testing.T) {
 	}
 
 	page := get("/")
-	for _, want := range []string{"fast/shared", "podman-ha.service", "Samsung SSD 870 EVO 4TB", "venter", "10 dager", "innsamlingen feiler: smart: no smartctl output yet", "<polyline", `href="/m/tank" class="active"`} {
+	for _, want := range []string{"fast/shared", "podman-ha.service", "Samsung SSD 870 EVO 4TB", "venter", "10 dager", "innsamlingen feiler: smart: no smartctl output yet", "<polyline", "min 1,00 %", `href="/m/tank" class="active"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("page is missing %q", want)
 		}

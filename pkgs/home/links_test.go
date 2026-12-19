@@ -32,6 +32,14 @@ func TestCurvePoints(t *testing.T) {
 	if got := temperature.Points(); got != "0.0,30.0 120.0,0.0" {
 		t.Errorf("temperature curve: %s", got)
 	}
+	// 61 to 63 is drawn in the top tenth of a 20 degree span, not full height
+	narrow := Curve{Unit: "°C", MinSpan: 20, Values: []float64{61, 63}}
+	if got := narrow.Points(); got != "0.0,3.0 120.0,0.0" {
+		t.Errorf("narrow curve: %s", got)
+	}
+	if got := narrow.Min(); got != 61 {
+		t.Errorf("min: %v", got)
+	}
 	if got := (Curve{Values: []float64{1}}).Points(); got != "" {
 		t.Errorf("one value can't be a line: %s", got)
 	}

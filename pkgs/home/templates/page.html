@@ -66,6 +66,7 @@
 <svg viewBox="0 0 {{curveWidth}} {{curveHeight}}" preserveAspectRatio="none" role="img" aria-label="{{.Title}} siste døgn">
 <polyline points="{{.Points}}" />
 </svg>
+<small class="muted">min {{decimal .Min}} {{.Unit}}</small>
 {{else}}<p class="muted">{{.Error}}</p>{{end}}
 </figure>
 {{end}}
