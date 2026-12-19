@@ -14,8 +14,6 @@
 # and restart it with `sudo systemctl restart podman-ha`. The automation that
 # pushes the status page alerts is in automations-home.yaml next to it, out of
 # reach of the automation editor.
-#
-# The old config in /home/torgeir/homeassistant/data is no longer used.
 let
   user = "rootless-ha";
   data = "/fast/shared/apps/homeassistant";
