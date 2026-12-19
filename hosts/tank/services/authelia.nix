@@ -52,8 +52,17 @@ let
     }
   ];
 
-  # the services without a login of their own, nginx asks authelia first
-  forwardAuth = [ "home.wa.gd" ];
+  # the services nginx asks authelia about first. userHeader passes the
+  # user on to a service that trusts it, open paths skip authelia and get
+  # no user from nginx, so a client can't name one itself.
+  forwardAuth = {
+    "home.wa.gd" = { };
+    # the apps use navidrome's own passwords on /rest, the subsonic api
+    "music.wa.gd" = {
+      userHeader = true;
+      open."/rest/" = "http://127.0.0.1:4533";
+    };
+  };
 
   # Kept out of the settings below, as the client secrets are read from the
   # credentials when authelia starts, through a template that must stay
@@ -191,21 +200,35 @@ in
       locations."/".proxyPass = "http://127.0.0.1:${toString port}";
     };
   }
-  // lib.genAttrs forwardAuth (_vhost: {
-    locations."/internal/authelia/authz" = {
-      proxyPass = "http://127.0.0.1:${toString port}/api/authz/auth-request";
-      extraConfig = ''
-        internal;
-        # the request to authelia itself, else it asks about itself
-        auth_request off;
-        proxy_set_header X-Original-Method $request_method;
-        proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
-        proxy_set_header Content-Length "";
-        proxy_set_header Connection "";
-        proxy_pass_request_body off;
+  // lib.mapAttrs (_vhost: opts: {
+    locations = {
+      # set in the location, as nginx drops the vhost's headers in a
+      # location with headers of its own
+      "/".extraConfig = lib.optionalString (opts.userHeader or false) ''
+        proxy_set_header Remote-User $user;
       '';
-    };
+      "/internal/authelia/authz" = {
+        proxyPass = "http://127.0.0.1:${toString port}/api/authz/auth-request";
+        extraConfig = ''
+          internal;
+          # the request to authelia itself, else it asks about itself
+          auth_request off;
+          proxy_set_header X-Original-Method $request_method;
+          proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
+          proxy_set_header Content-Length "";
+          proxy_set_header Connection "";
+          proxy_pass_request_body off;
+        '';
+      };
+    }
+    // lib.mapAttrs (_path: backend: {
+      proxyPass = backend;
+      extraConfig = ''
+        auth_request off;
+        proxy_set_header Remote-User "";
+      '';
+    }) (opts.open or { });
     # every location of the vhost, a new one is protected too
     extraConfig = authRequest;
-  });
+  }) forwardAuth;
 }

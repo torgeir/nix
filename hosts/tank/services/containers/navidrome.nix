@@ -13,6 +13,7 @@ let
   user = "rootless-navidrome";
   data = "/fast/shared/apps/navidrome/data";
   music = "/fast/shared/music";
+  tankAddress = (lib.head config.networking.interfaces.eno1.ipv4.addresses).address;
 in
 {
   imports = [ (import ../../../common/rootless.nix "navidrome" 3) ];
@@ -28,6 +29,11 @@ in
       TZ = "Europe/Oslo";
       ND_LOGLEVEL = "info";
       ND_LASTFM_ENABLED = "true";
+      # login through authelia: nginx passes the user in Remote-User, see
+      # authelia.nix. Only trusted from nginx, which rootless podman shows
+      # the container as tank's own address.
+      ND_EXTAUTH_TRUSTEDSOURCES = "${tankAddress}/32";
+      ND_EXTAUTH_LOGOUTURL = "https://auth.wa.gd/logout";
     };
     # last.fm api key and secret, an old key, new ones need last.fm pro
     environmentFiles = [ config.age.secrets.scrobble.path ];
