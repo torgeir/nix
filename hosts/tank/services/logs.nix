@@ -119,6 +119,7 @@ in
           #   level=error, "level":"INFO"    logfmt and json
           #   ... ERROR (, LOG:, INFO ...    a word in capitals early on
           #   [error]                        nginx
+          #   s6-rc: info: ...               s6 in the containers
           words = {
             "emerg": "emergency", "emergency": "emergency", "alert": "alert",
             "crit": "critical", "critical": "critical", "fatal": "critical", "panic": "critical",
@@ -139,6 +140,12 @@ in
           }
           if level == null {
             m, err = parse_regex(head, r'\[(?P<l>emerg|alert|crit|error|warn|notice|info|debug)\]')
+            if err == null {
+              level = get(words, [string!(m.l)]) ?? null
+            }
+          }
+          if level == null {
+            m, err = parse_regex(head, r'^\S+: (?P<l>info|warning|error|fatal): ')
             if err == null {
               level = get(words, [string!(m.l)]) ?? null
             }
