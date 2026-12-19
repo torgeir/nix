@@ -41,6 +41,18 @@ let
 
     [customize]
     extra_templates = "/etc/readeck/templates"
+
+    # login through authelia. The client secret comes from the environment,
+    # into this first provider. A linked user can't log in with a password,
+    # `readeck user -detach` undoes the link.
+    [[auth.oidc.providers]]
+    name = "tank"
+    url = "https://auth.wa.gd"
+    client_id = "readeck"
+    # readeck sets the group at every login, everyone else is a user
+    groups = [["admins", "admin"]]
+    # new users get an account at their first login
+    provisioning = true
   '';
 
   # experimental readeck feature, layout/head.html.tmpl lands in <head>.
@@ -86,8 +98,11 @@ in
     ];
     # nginx in front, only on localhost
     ports = [ "127.0.0.1:8094:8000" ];
-    # READECK_SECRET_KEY
-    environmentFiles = [ config.age.secrets.readeck.path ];
+    # READECK_SECRET_KEY, READECK_AUTH_OIDC_PROVIDERS_0_CLIENT_SECRET
+    environmentFiles = [
+      config.age.secrets.readeck.path
+      config.age.secrets.readeck-oidc.path
+    ];
     volumes = [
       "${data}:/readeck"
       "${configFile}:/etc/readeck/config.toml:ro"

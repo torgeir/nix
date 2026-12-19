@@ -23,34 +23,80 @@ let
   port = 9091;
   secret = file: config.age.secrets.${file}.path;
 
-  # the clients have their secrets as digests, read from the credentials
-  # when authelia starts. Kept out of the settings below, as the nix store
-  # is readable by everyone and the template must stay unquoted.
-  clients = pkgs.writeText "authelia-clients.yaml" ''
-    identity_providers:
-      oidc:
-        clients:
-          - client_id: immich
-            client_name: Immich
-            client_secret: {{ mustEnv "CREDENTIALS_DIRECTORY" | printf "%s/immich" | secret | msquote }}
-            public: false
-            authorization_policy: two_factor
-            consent_mode: implicit
-            redirect_uris:
-              - https://immich.wa.gd/auth/login
-              - https://immich.wa.gd/user-settings
-              - app.immich:///oauth-callback
-            scopes:
-              - openid
-              - profile
-              - email
-            response_types:
-              - code
-            grant_types:
-              - authorization_code
-            access_token_signed_response_alg: none
-            userinfo_signed_response_alg: none
-            token_endpoint_auth_method: client_secret_post
+  # the services logging in with oidc. Each has the digest of its client
+  # secret in authelia-<id>.age, and a container of the same name.
+  oidcClients = [
+    {
+      id = "immich";
+      name = "Immich";
+      redirects = [
+        "https://immich.wa.gd/auth/login"
+        "https://immich.wa.gd/user-settings"
+        "app.immich:///oauth-callback"
+      ];
+      authMethod = "client_secret_post";
+    }
+    {
+      id = "readeck";
+      name = "Readeck";
+      redirects = [ "https://read.wa.gd/login/oidc" ];
+      # admins is mapped to readeck's admin group, see readeck.nix
+      scopes = [ "groups" ];
+      authMethod = "client_secret_basic";
+    }
+    {
+      id = "miniflux";
+      name = "Miniflux";
+      redirects = [ "https://rss.wa.gd/oauth2/oidc/callback" ];
+      authMethod = "client_secret_basic";
+    }
+  ];
+
+  # the services without a login of their own, nginx asks authelia first
+  forwardAuth = [ "home.wa.gd" ];
+
+  # Kept out of the settings below, as the client secrets are read from the
+  # credentials when authelia starts, through a template that must stay
+  # unquoted. Written as json, which is yaml too, with the template in
+  # place of each @secret-<id>@.
+  clients = pkgs.writeText "authelia-clients.yaml" (
+    lib.replaceStrings (map (c: ''"@secret-${c.id}@"'') oidcClients)
+      (map (
+        c: ''{{ mustEnv "CREDENTIALS_DIRECTORY" | printf "%s/${c.id}" | secret | msquote }}''
+      ) oidcClients)
+      (
+        builtins.toJSON {
+          identity_providers.oidc.clients = map (c: {
+            client_id = c.id;
+            client_name = c.name;
+            client_secret = "@secret-${c.id}@";
+            public = false;
+            authorization_policy = "two_factor";
+            consent_mode = "implicit";
+            redirect_uris = c.redirects;
+            scopes = [
+              "openid"
+              "profile"
+              "email"
+            ]
+            ++ c.scopes or [ ];
+            response_types = [ "code" ];
+            grant_types = [ "authorization_code" ];
+            access_token_signed_response_alg = "none";
+            userinfo_signed_response_alg = "none";
+            token_endpoint_auth_method = c.authMethod;
+          }) oidcClients;
+        }
+      )
+  );
+
+  # nginx asks authelia about each request, unknown visitors are sent to
+  # the login and back
+  authRequest = ''
+    auth_request /internal/authelia/authz;
+    auth_request_set $user $upstream_http_remote_user;
+    auth_request_set $redirection_url $upstream_http_location;
+    error_page 401 =302 $redirection_url;
   '';
 in
 {
@@ -105,25 +151,61 @@ in
     # agenix keeps the paths when a secret changes, so a hash of each one
     # restarts authelia when it is rotated. Not the path in the nix store,
     # that changes with every other file in nix-env too.
-    restartTriggers = map (file: builtins.hashFile "sha256" "${inputs.nix-env}/${file}.age") [
-      "authelia-jwt"
-      "authelia-session"
-      "authelia-storage"
-      "authelia-oidc-hmac"
-      "authelia-oidc-key"
-      "authelia-users"
-      "authelia-immich"
-    ];
+    restartTriggers = map (file: builtins.hashFile "sha256" "${inputs.nix-env}/${file}.age") (
+      [
+        "authelia-jwt"
+        "authelia-session"
+        "authelia-storage"
+        "authelia-oidc-hmac"
+        "authelia-oidc-key"
+        "authelia-users"
+      ]
+      ++ map (c: "authelia-${c.id}") oidcClients
+    );
     serviceConfig = {
-      LoadCredential = [ "immich:${secret "authelia-immich"}" ];
+      LoadCredential = map (c: "${c.id}:${secret "authelia-${c.id}"}") oidcClients;
       # the module only makes /home read only, nothing there is needed
       ProtectHome = lib.mkForce true;
     };
   };
 
-  services.nginx.virtualHosts."auth.wa.gd" = {
-    useACMEHost = "wa.gd";
-    forceSSL = true;
-    locations."/".proxyPass = "http://127.0.0.1:${toString port}";
-  };
+  # The services fetch authelia's oidc settings at this name. Looked up
+  # through the router it is tank's own address, which rootless podman also
+  # gives the container itself, so the request never leaves it. host-gateway
+  # is an address podman sends on to tank.
+  virtualisation.oci-containers.containers = lib.genAttrs (map (c: c.id) oidcClients) (_: {
+    extraOptions = [ "--add-host=auth.wa.gd:host-gateway" ];
+  });
+
+  age.secrets = lib.listToAttrs (
+    map (c: {
+      name = "authelia-${c.id}";
+      value.file = "${inputs.nix-env}/authelia-${c.id}.age";
+    }) oidcClients
+  );
+
+  services.nginx.virtualHosts = {
+    "auth.wa.gd" = {
+      useACMEHost = "wa.gd";
+      forceSSL = true;
+      locations."/".proxyPass = "http://127.0.0.1:${toString port}";
+    };
+  }
+  // lib.genAttrs forwardAuth (_vhost: {
+    locations."/internal/authelia/authz" = {
+      proxyPass = "http://127.0.0.1:${toString port}/api/authz/auth-request";
+      extraConfig = ''
+        internal;
+        # the request to authelia itself, else it asks about itself
+        auth_request off;
+        proxy_set_header X-Original-Method $request_method;
+        proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
+        proxy_set_header Content-Length "";
+        proxy_set_header Connection "";
+        proxy_pass_request_body off;
+      '';
+    };
+    # every location of the vhost, a new one is protected too
+    extraConfig = authRequest;
+  });
 }

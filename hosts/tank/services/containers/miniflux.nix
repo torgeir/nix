@@ -51,9 +51,21 @@ in
       RUN_MIGRATIONS = "1";
       CREATE_ADMIN = "1";
       ADMIN_USERNAME = "torgeir";
+      # login through authelia. An existing user links the account once,
+      # logged in with the password, in the settings. New users get an
+      # account at their first login.
+      OAUTH2_PROVIDER = "oidc";
+      OAUTH2_OIDC_PROVIDER_NAME = "tank";
+      OAUTH2_OIDC_DISCOVERY_ENDPOINT = "https://auth.wa.gd";
+      OAUTH2_CLIENT_ID = "miniflux";
+      OAUTH2_REDIRECT_URL = "https://rss.wa.gd/oauth2/oidc/callback";
+      OAUTH2_USER_CREATION = "1";
     };
-    # DATABASE_URL, ADMIN_PASSWORD
-    environmentFiles = [ config.age.secrets.miniflux.path ];
+    # DATABASE_URL, ADMIN_PASSWORD, OAUTH2_CLIENT_SECRET
+    environmentFiles = [
+      config.age.secrets.miniflux.path
+      config.age.secrets.miniflux-oidc.path
+    ];
   };
 
   systemd.services.podman-miniflux-db.preStart = createNetwork;

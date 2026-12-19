@@ -44,16 +44,25 @@
         owner = "rootless-ha";
       };
       # authelia gets these as systemd credentials, read by root. Only the
-      # users file is read by authelia itself.
+      # users file is read by authelia itself. The digests of the oidc
+      # clients are in services/authelia.nix, next to the clients.
       authelia-jwt.file = "${inputs.nix-env}/authelia-jwt.age";
       authelia-session.file = "${inputs.nix-env}/authelia-session.age";
       authelia-storage.file = "${inputs.nix-env}/authelia-storage.age";
       authelia-oidc-hmac.file = "${inputs.nix-env}/authelia-oidc-hmac.age";
       authelia-oidc-key.file = "${inputs.nix-env}/authelia-oidc-key.age";
-      authelia-immich.file = "${inputs.nix-env}/authelia-immich.age";
       authelia-users = {
         file = "${inputs.nix-env}/authelia-users.age";
         owner = "authelia-main";
+      };
+      # the plain oidc client secrets, for the services themselves
+      readeck-oidc = {
+        file = "${inputs.nix-env}/readeck-oidc.age";
+        owner = "rootless-readeck";
+      };
+      miniflux-oidc = {
+        file = "${inputs.nix-env}/miniflux-oidc.age";
+        owner = "rootless-miniflux";
       };
       webdav = {
         file = "${inputs.nix-env}/webdav-htpasswd.age";
