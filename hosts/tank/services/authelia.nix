@@ -159,6 +159,10 @@ in
           {
             domain = "wa.gd";
             authelia_url = "https://auth.wa.gd";
+            # without remember me, a day without use or a week in all.
+            # authelia's own five minutes and an hour logged out mid use.
+            inactivity = "1d";
+            expiration = "1w";
             remember_me = "3M";
           }
         ];
