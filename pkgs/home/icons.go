@@ -22,15 +22,17 @@ type Icon struct {
 }
 
 // Icons keeps each link's icon once fetched. A link without one is tried
-// again after an hour.
+// again after a minute, then twice as long each time, up to an hour. A
+// service restarted in the same deploy as this app is soon back.
 type Icons struct {
 	mu    sync.Mutex
 	icons map[string]Icon
 	tried map[string]time.Time
+	wait  map[string]time.Duration
 }
 
 func NewIcons() *Icons {
-	return &Icons{icons: map[string]Icon{}, tried: map[string]time.Time{}}
+	return &Icons{icons: map[string]Icon{}, tried: map[string]time.Time{}, wait: map[string]time.Duration{}}
 }
 
 func (i *Icons) Get(name string) (Icon, bool) {
@@ -65,15 +67,16 @@ func (i *Icons) FetchMissing(ctx context.Context, links []Link) {
 	}
 }
 
-// shouldTry is true for a link without an icon that wasn't tried the last
-// hour, and notes the try.
+// shouldTry is true for a link without an icon whose wait is over, and
+// notes the try.
 func (i *Icons) shouldTry(name string) bool {
 	i.mu.Lock()
 	defer i.mu.Unlock()
-	if _, have := i.icons[name]; have || time.Since(i.tried[name]) < time.Hour {
+	if _, have := i.icons[name]; have || time.Since(i.tried[name]) < i.wait[name] {
 		return false
 	}
 	i.tried[name] = time.Now()
+	i.wait[name] = min(max(2*i.wait[name], time.Minute), time.Hour)
 	return true
 }
 
