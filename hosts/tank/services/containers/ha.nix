@@ -21,6 +21,15 @@ let
   data = "/fast/shared/apps/homeassistant";
   # sonoff zigbee 3.0 dongle plus, the stable name for /dev/ttyUSB0
   zigbee = "/dev/serial/by-id/usb-Silicon_Labs_Sonoff_Zigbee_3.0_USB_Dongle_Plus_0001-if00-port0";
+
+  # login through authelia, read through before it was pinned. Upgrade by
+  # reading the new version too, then bumping it here.
+  oidcAuth = pkgs.fetchzip {
+    # the release, not the tag, it has the built style.css too
+    url = "https://github.com/christiaangoossens/hass-oidc-auth/releases/download/v1.4.0/hass-oidc-auth.zip";
+    stripRoot = false;
+    hash = "sha256-+t0U+X9gtHw4vuBY5ZccKU3Z+j/Kgqsr5XhTgk5hE7E=";
+  };
 in
 {
   imports = [ (import ../../../common/rootless.nix "ha" 5) ];
@@ -44,6 +53,9 @@ in
       # the webhook id the status page pushes alerts to, read with
       # !include by the automation in automations-home.yaml
       "${config.age.secrets.home-webhook.path}:/secrets/home-webhook:ro"
+      # read only, so hacs or the ui can't swap it for another version.
+      # joserfc and aiofiles, which it needs, are in the image already.
+      "${oidcAuth}:/config/custom_components/auth_oidc:ro"
     ];
     # zha has /dev/ttyUSB0 stored as its path, keep it inside
     devices = [ "${zigbee}:/dev/ttyUSB0" ];

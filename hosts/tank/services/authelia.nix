@@ -24,7 +24,8 @@ let
   secret = file: config.age.secrets.${file}.path;
 
   # the services logging in with oidc. Each has the digest of its client
-  # secret in authelia-<id>.age. Most run in a container of the same name.
+  # secret in authelia-<id>.age, but for a public one. Most run in a
+  # container of the same name.
   oidcClients = [
     {
       id = "immich";
@@ -69,7 +70,20 @@ let
       # a plain service, see grafana.nix
       container = false;
     }
+    {
+      id = "homeassistant";
+      name = "Home Assistant";
+      redirects = [ "https://ha.wa.gd/auth/oidc/callback" ];
+      # no secret, pkce instead, and only ha.wa.gd gets the code back
+      public = true;
+      pkce = true;
+      # on the host network, see ha.nix
+      container = false;
+    }
   ];
+
+  # the clients with a secret
+  confidential = lib.filter (c: !(c.public or false)) oidcClients;
 
   # the services nginx asks authelia about first. userHeader passes the
   # user on to a service that trusts it, open paths skip authelia and get
@@ -88,10 +102,10 @@ let
   # unquoted. Written as json, which is yaml too, with the template in
   # place of each @secret-<id>@.
   clients = pkgs.writeText "authelia-clients.yaml" (
-    lib.replaceStrings (map (c: ''"@secret-${c.id}@"'') oidcClients)
+    lib.replaceStrings (map (c: ''"@secret-${c.id}@"'') confidential)
       (map (
         c: ''{{ mustEnv "CREDENTIALS_DIRECTORY" | printf "%s/${c.id}" | secret | msquote }}''
-      ) oidcClients)
+      ) confidential)
       (
         builtins.toJSON {
           identity_providers.oidc.claims_policies = lib.listToAttrs (
@@ -105,8 +119,7 @@ let
             {
               client_id = c.id;
               client_name = c.name;
-              client_secret = "@secret-${c.id}@";
-              public = false;
+              public = c.public or false;
               authorization_policy = "two_factor";
               consent_mode = "implicit";
               redirect_uris = c.redirects;
@@ -120,8 +133,9 @@ let
               grant_types = [ "authorization_code" ];
               access_token_signed_response_alg = "none";
               userinfo_signed_response_alg = "none";
-              token_endpoint_auth_method = c.authMethod;
+              token_endpoint_auth_method = c.authMethod or "none";
             }
+            // lib.optionalAttrs (!(c.public or false)) { client_secret = "@secret-${c.id}@"; }
             // lib.optionalAttrs (c.pkce or false) {
               require_pkce = true;
               pkce_challenge_method = "S256";
@@ -226,10 +240,10 @@ in
         "authelia-oidc-key"
         "authelia-users"
       ]
-      ++ map (c: "authelia-${c.id}") oidcClients
+      ++ map (c: "authelia-${c.id}") confidential
     );
     serviceConfig = {
-      LoadCredential = map (c: "${c.id}:${secret "authelia-${c.id}"}") oidcClients;
+      LoadCredential = map (c: "${c.id}:${secret "authelia-${c.id}"}") confidential;
       # the module only makes /home read only, nothing there is needed
       ProtectHome = lib.mkForce true;
     };
@@ -249,7 +263,7 @@ in
     map (c: {
       name = "authelia-${c.id}";
       value.file = "${inputs.nix-env}/authelia-${c.id}.age";
-    }) oidcClients
+    }) confidential
   );
 
   services.nginx.virtualHosts = {
