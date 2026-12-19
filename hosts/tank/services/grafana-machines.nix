@@ -105,6 +105,8 @@ let
       {
         w = 4;
         h = 4;
+        # else grafana's own, red from 80, which uptime always is
+        thresholds = [ green ];
       }
       // args
       // {
