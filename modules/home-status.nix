@@ -46,7 +46,7 @@ let
     {
       inherit name;
       url = "https://${vhost}/";
-      icon = "";
+      icon = cfg.icons.${name} or "";
       last = lib.elem name cfg.lastLinks;
     }
   ) (lib.filter (name: name != "_") (lib.attrNames config.services.nginx.virtualHosts));
@@ -121,6 +121,11 @@ in
       type = types.listOf types.str;
       default = [ ];
       description = "Vhost links, by first label, whose tiles go after the others.";
+    };
+    icons = mkOption {
+      type = types.attrsOf types.str;
+      default = { };
+      description = "Image urls for vhost links, by first label, for services that only show their icon after a login.";
     };
     filesystems = mkOption {
       type = types.listOf types.str;

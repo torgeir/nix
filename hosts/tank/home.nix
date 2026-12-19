@@ -65,6 +65,12 @@ in
       "hello"
       "tank"
     ];
+    # straight from the services, the vhosts ask for a login first
+    icons = {
+      home = "http://127.0.0.1:${toString config.services.home-status.port}/static/icon.svg";
+      music = "http://127.0.0.1:4533/app/android-chrome-192x192.png";
+      metrics = "http://127.0.0.1:${toString config.services.grafana.settings.server.http_port}/public/img/grafana_icon.svg";
+    };
     units = [
       "nginx.service"
       "tailscaled.service"

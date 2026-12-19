@@ -82,7 +82,9 @@ func fetchIcon(ctx context.Context, link LinkTo) (Icon, bool) {
 	if link.Icon != "" {
 		candidates = append(candidates, link.Icon)
 	}
-	if page, pageURL, err := fetch(ctx, link.URL); err == nil {
+	// a page on another host is a login in front of the service, its icon
+	// is the login's
+	if page, pageURL, err := fetch(ctx, link.URL); err == nil && sameHost(pageURL, link.URL) {
 		candidates = append(candidates, findIcons(pageURL, string(page))...)
 	}
 	if base, err := url.Parse(link.URL); err == nil {
@@ -165,4 +167,10 @@ func findIcons(pageURL *url.URL, page string) []string {
 		}
 	}
 	return append(touch, other...)
+}
+
+// sameHost is true when page is on the host of address.
+func sameHost(page *url.URL, address string) bool {
+	base, err := url.Parse(address)
+	return err == nil && page.Host == base.Host
 }

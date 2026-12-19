@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"reflect"
 	"strings"
@@ -64,5 +67,24 @@ func TestShortImage(t *testing.T) {
 	}
 	if got := shortImage("docker.io/traefik/whoami:v1.12.0"); got != "docker.io/traefik/whoami:v1.12.0" {
 		t.Errorf("got %s", got)
+	}
+}
+
+func TestFetchIconSkipsLogin(t *testing.T) {
+	login := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/login.png" {
+			w.Write([]byte("\x89PNG\r\n\x1a\nlogin"))
+			return
+		}
+		w.Write([]byte(`<link rel="icon" href="/login.png">`))
+	}))
+	defer login.Close()
+	service := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, login.URL+"/", http.StatusFound)
+	}))
+	defer service.Close()
+
+	if _, ok := fetchIcon(context.Background(), LinkTo{URL: service.URL + "/"}); ok {
+		t.Error("took the login's icon")
 	}
 }
