@@ -99,6 +99,8 @@ in
       }
     ];
     prometheus = "http://127.0.0.1:${toString prometheusPort}/prometheus";
+    # each service links to its lines in loki, see logs.nix
+    logs.grafana = config.services.grafana.settings.server.root_url;
     # home assistant runs on the host network, the automation that pushes
     # to the phone is in automations-home.yaml in its config
     alerts = {

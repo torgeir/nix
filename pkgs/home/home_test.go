@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -213,5 +214,30 @@ func TestPage(t *testing.T) {
 
 	if !strings.Contains(get("/snapshot.json"), `"Machine":"tank"`) {
 		t.Error("snapshot.json should hold this machine's snapshot")
+	}
+}
+
+func TestLogsURL(t *testing.T) {
+	if got := logService(Unit{Name: "podman-radicale.service", Container: "radicale"}); got != "radicale" {
+		t.Errorf("container: got %q", got)
+	}
+	if got := logService(Unit{Name: "nginx.service"}); got != "nginx" {
+		t.Errorf("unit: got %q", got)
+	}
+
+	link := logsURL("https://metrics.example/", "loki", "tank", "nginx")
+	u, err := url.Parse(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Host != "metrics.example" || u.Path != "/explore" {
+		t.Errorf("got %s", link)
+	}
+	panes := u.Query().Get("panes")
+	if !strings.Contains(panes, `{host=\"tank\", service=\"nginx\"}`) {
+		t.Errorf("panes: %s", panes)
+	}
+	if !strings.Contains(panes, `"uid":"loki"`) {
+		t.Errorf("panes: %s", panes)
 	}
 }

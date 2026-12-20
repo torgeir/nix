@@ -34,6 +34,10 @@ type Config struct {
 	AlertWebhook string `json:"alertWebhook"`
 	// PageURL is where the page is, for the links in the notifications.
 	PageURL string `json:"pageUrl"`
+	// Grafana is where the logs are shown, empty for no links to them.
+	Grafana string `json:"grafana"`
+	// LokiDatasource is the uid of grafana's loki datasource.
+	LokiDatasource string `json:"lokiDatasource"`
 }
 
 type Container struct {

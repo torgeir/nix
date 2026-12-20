@@ -2,6 +2,9 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -19,6 +22,7 @@ type Unit struct {
 	Result    string // success, or why it last failed
 	Since     time.Time
 	Restarts  int64
+	Logs      string // link to the lines in grafana, empty for none
 }
 
 // Healthy is true when a container runs, or a service runs or last
@@ -61,8 +65,44 @@ func collectUnits(ctx context.Context, cfg Config) ([]Unit, error) {
 		c := containers[units[i].Name]
 		units[i].Container = c.Name
 		units[i].Image = c.Image
+		if cfg.Grafana != "" {
+			units[i].Logs = logsURL(cfg.Grafana, cfg.LokiDatasource, cfg.Machine, logService(units[i]))
+		}
 	}
 	return units, nil
+}
+
+// logService is the service label vector gives the unit's lines in loki:
+// the container's name, or the unit's without .service.
+func logService(u Unit) string {
+	if u.Container != "" {
+		return u.Container
+	}
+	return strings.TrimSuffix(u.Name, ".service")
+}
+
+// logsURL opens grafana's explore on one service's lines from the last
+// hour.
+func logsURL(grafana, datasource, host, service string) string {
+	// go quotes a plain name the way logql does
+	expr := fmt.Sprintf("{host=%q, service=%q}", host, service)
+	panes, _ := json.Marshal(map[string]any{
+		"a": map[string]any{
+			"datasource": datasource,
+			"queries": []any{map[string]any{
+				"refId":      "A",
+				"expr":       expr,
+				"datasource": map[string]string{"type": "loki", "uid": datasource},
+			}},
+			"range": map[string]string{"from": "now-1h", "to": "now"},
+		},
+	})
+	query := url.Values{
+		"schemaVersion": {"1"},
+		"orgId":         {"1"},
+		"panes":         {string(panes)},
+	}
+	return strings.TrimSuffix(grafana, "/") + "/explore?" + query.Encode()
 }
 
 // parseUnits reads `systemctl show --timestamp=unix`: one block of

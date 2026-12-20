@@ -72,6 +72,8 @@ let
       prometheus = if cfg.prometheus == null then "" else cfg.prometheus;
       alertWebhook = if cfg.alerts.webhook == null then "" else cfg.alerts.webhook;
       pageUrl = cfg.alerts.pageUrl;
+      grafana = if cfg.logs.grafana == null then "" else cfg.logs.grafana;
+      lokiDatasource = cfg.logs.datasource;
     }
   );
 
@@ -151,6 +153,18 @@ in
       type = types.nullOr types.str;
       default = null;
       description = "Where to fetch the curves from.";
+    };
+    logs = {
+      grafana = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Grafana to link each service's logs to, null for no links.";
+      };
+      datasource = mkOption {
+        type = types.str;
+        default = "loki";
+        description = "Uid of the loki datasource in that grafana.";
+      };
     };
     alerts = {
       webhook = mkOption {

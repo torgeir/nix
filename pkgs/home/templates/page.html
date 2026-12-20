@@ -145,7 +145,7 @@
 <tr><th>Navn</th><th>Image</th><th>Status</th><th>Siden</th><th>Restarter</th></tr>
 {{range .Units}}
 <tr>
-<td>{{if .Container}}{{.Container}}{{else}}{{.Name}}{{end}}</td>
+<td>{{if .Logs}}<a href="{{.Logs}}" title="Logger i Grafana">{{end}}{{if .Container}}{{.Container}}{{else}}{{.Name}}{{end}}{{if .Logs}}</a>{{end}}</td>
 <td class="muted wrap" title="{{.Image}}">{{shortImage .Image}}</td>
 <td class="{{if .Healthy}}ok{{else}}bad{{end}}">{{if .Loaded}}{{.Active}} ({{.Sub}}){{else}}finnes ikke{{end}}</td>
 <td>{{if not .Since.IsZero}}{{age .Since}}{{end}}</td>
