@@ -61,6 +61,7 @@ in
     smart = true;
     lastLinks = [
       "auth"
+      "cal"
       "dav"
       "hello"
       "tank"

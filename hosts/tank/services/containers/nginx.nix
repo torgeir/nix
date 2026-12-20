@@ -67,6 +67,22 @@
           proxyPass = "http://127.0.0.1:8094";
         };
       };
+      # caldav, see radicale.nix. No authelia, the clients only do basic
+      # auth. Local nets and tailscale only.
+      "cal.wa.gd" = {
+        useACMEHost = "wa.gd";
+        forceSSL = true;
+        extraConfig = ''
+          allow 192.168.20.0/24;
+          allow 192.168.40.0/24;
+          allow 192.168.50.0/24;
+          allow 100.64.0.0/10;
+          deny all;
+        '';
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:5232";
+        };
+      };
       "music.wa.gd" = {
         useACMEHost = "wa.gd";
         forceSSL = true;

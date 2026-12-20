@@ -15,5 +15,6 @@
     ./miniflux.nix
     ./readeck.nix
     ./navidrome.nix
+    ./radicale.nix
   ];
 }

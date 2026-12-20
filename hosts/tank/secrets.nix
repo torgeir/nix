@@ -37,6 +37,11 @@
         file = "${inputs.nix-env}/scrobble.age";
         owner = "rootless-navidrome";
       };
+      # htpasswd for torgeir and supernote, bcrypt
+      radicale-users = {
+        file = "${inputs.nix-env}/radicale-users.age";
+        owner = "rootless-radicale";
+      };
       # the status page pushes alerts to this Home Assistant webhook. The
       # container reads it, the app gets it as a systemd credential.
       home-webhook = {
