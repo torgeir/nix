@@ -169,6 +169,15 @@ in
                 criteria.app_id = ".*";
                 command = "opacity ${opacity}";
               }
+              # thunar opens these dialogs without a parent window, so
+              # sway tiles them instead of floating them
+              {
+                criteria = {
+                  app_id = "thunar";
+                  title = "^(Rename|Create New|Bulk Rename|File Operation Progress)";
+                };
+                command = "floating enable";
+              }
             ];
           };
           gaps = {
