@@ -5,6 +5,26 @@
   ...
 }:
 
+let
+  # thunar hands the action the folder itself when you right click a
+  # folder or the empty space, and a file when you right click a file,
+  # so the new folder goes into that folder, or next to that file
+  createFolderHere = pkgs.writeShellScript "create-folder-here" ''
+    set -eu
+    if [ -d "$1" ]; then
+      dir="$1"
+    else
+      dir="$(dirname -- "$1")"
+    fi
+    name="New Folder"
+    n=2
+    while [ -e "$dir/$name" ]; do
+      name="New Folder $n"
+      n=$((n + 1))
+    done
+    mkdir -- "$dir/$name"
+  '';
+in
 {
 
   xdg.configFile = {
@@ -24,7 +44,7 @@
         <name>Emacs here</name>
         <submenu></submenu>
         <unique-id>1698005278620488-1</unique-id>
-        <command>emacsclient %f</command>
+        <command>sh -c 'emacsclient -n "$1" &amp;&amp; swaymsg "[app_id=emacs] focus"' sh %f</command>
         <description>Emacs here</description>
         <range></range>
         <patterns>*</patterns>
@@ -41,7 +61,7 @@
         <name>Terminal here</name>
         <submenu></submenu>
         <unique-id>1698005278620489-1</unique-id>
-        <command>ghostty --working-directory=%f</command>
+        <command>alacritty --working-directory %f</command>
         <description>Terminal here</description>
         <range></range>
         <patterns>*</patterns>
@@ -53,7 +73,7 @@
         <name>Create folder here</name>
         <submenu></submenu>
         <unique-id>1758474871726653-1</unique-id>
-        <command>mkdir %d/New\ Folder</command>
+        <command>${createFolderHere} %f</command>
         <description></description>
         <range>*</range>
         <patterns>*</patterns>
