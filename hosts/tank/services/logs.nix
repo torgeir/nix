@@ -133,7 +133,7 @@ in
             level = get(words, [downcase(string!(m.l))]) ?? null
           }
           if level == null {
-            m, err = parse_regex(head, r'(?:^|[\s\]])(?P<l>EMERG|ALERT|CRITICAL|CRIT|FATAL|PANIC|ERROR|WARNING|WARN|NOTICE|INFO|LOG|DEBUG|TRACE)\b')
+            m, err = parse_regex(head, r'(?:^|[\s\[\]])(?P<l>EMERG|ALERT|CRITICAL|CRIT|FATAL|PANIC|ERROR|WARNING|WARN|NOTICE|INFO|LOG|DEBUG|TRACE)\b')
             if err == null {
               level = get(words, [downcase(string!(m.l))]) ?? null
             }
@@ -153,6 +153,13 @@ in
           if level == null {
             levels = ["emergency", "alert", "critical", "error", "warning", "notice", "info", "debug"]
             level = get(levels, [to_int(.PRIORITY) ?? 6]) ?? "info"
+          }
+
+          # the session bus finds systemd's service files twice, through
+          # XDG_DATA_DIRS and through the system path, and says so as an
+          # error at every login. Harmless, so not an error here.
+          if (to_string(.SYSLOG_IDENTIFIER) ?? "") == "dbus-broker-launch" && starts_with(message, "Ignoring duplicate name ") {
+            level = "info"
           }
 
           . = {
