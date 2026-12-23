@@ -295,6 +295,12 @@
     ACTION=="remove", SUBSYSTEM=="usb", DRIVERS=="usb", ATTRS{idVendor}=="1c75", ATTRS{idProduct}=="af02", RUN+="${pkgs.systemd}/bin/systemctl --no-block stop dhcpcd.service"
     ACTION=="add", SUBSYSTEM=="usb", DRIVERS=="usb", ATTRS{idVendor}=="1c75", ATTRS{idProduct}=="af02", RUN+="${pkgs.systemd}/bin/systemctl --no-block restart dhcpcd.service"
 
+    # Bring up the Ableton Move's USB network (cdc_ncm, "Ableton Move USB Ethernet").
+    # Left DOWN, nothing drains the Move's usb0, Link's UDP send queue there fills
+    # within a minute and Link's network thread blocks in send_to(), which stops
+    # Move->Schwung (Link Audio) dead. The link only needs to be up; no IP needed.
+    ACTION=="add", SUBSYSTEM=="net", ATTRS{idVendor}=="2982", ATTRS{idProduct}=="1959", RUN+="${pkgs.iproute2}/bin/ip link set dev $name up"
+
     # let audiofuse-cli talk to the arturia audiofuse without sudo
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="1c75", ATTRS{idProduct}=="af02", MODE="0660", GROUP="audio"
 
