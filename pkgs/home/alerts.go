@@ -99,7 +99,7 @@ func findAlerts(m MachineView) []Alert {
 		}
 	}
 	if s.System.RebootPending {
-		add("reboot", false, "en reboot venter, ny kernel eller initrd")
+		add("reboot", false, "en reboot venter, %s", s.System.RebootReason())
 	}
 	return alerts
 }

@@ -142,7 +142,7 @@ func TestPage(t *testing.T) {
 		Datasets: datasets,
 		Disks:    []Disk{disk},
 		Units:    parseUnits(string(readTestdata(t, "systemctl-show.txt"))),
-		System:   System{NixosVersion: "27.05.20261201.c555305", NixpkgsDate: nixpkgs, Generation: 345, BootedGeneration: 344, Generations: 5, RebootPending: true},
+		System:   System{NixosVersion: "27.05.20261201.c555305", NixpkgsDate: nixpkgs, Generation: 345, BootedGeneration: 344, Generations: 5, Kernel: "6.18.66", NextKernel: "6.18.68", RebootPending: true},
 		Host: Host{
 			MemTotal:    64 << 30,
 			Filesystems: []Filesystem{{Path: "/", Size: 100, Free: 60}},
@@ -181,7 +181,7 @@ func TestPage(t *testing.T) {
 	}
 
 	page := get("/")
-	for _, want := range []string{"fast/shared", "podman-ha.service", "Samsung SSD 870 EVO 4TB", "venter", "10 dager", "innsamlingen feiler: smart: no smartctl output yet", "<polyline", "min 1,00 %", `href="/m/tank" class="active"`} {
+	for _, want := range []string{"fast/shared", "podman-ha.service", "Samsung SSD 870 EVO 4TB", "venter, ny kernel 6.18.68", "10 dager", "innsamlingen feiler: smart: no smartctl output yet", "<polyline", "min 1,00 %", `href="/m/tank" class="active"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("page is missing %q", want)
 		}

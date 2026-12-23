@@ -163,8 +163,8 @@
 <tr><td>nixpkgs</td><td class="{{level (daysSince .NixpkgsDate) 30 90}}"><strong>{{day .NixpkgsDate}}</strong>, <strong>{{age .NixpkgsDate}}</strong> gammel</td></tr>
 <tr><td>Konfigurasjon</td><td><strong>{{.Revision}}</strong></td></tr>
 <tr><td>Generasjon</td><td><strong>{{.Generation}}</strong> aktiv, {{if .BootedGeneration}}<strong>{{.BootedGeneration}}</strong>{{else}}en slettet{{end}} bootet, <strong>{{.Generations}}</strong> totalt</td></tr>
-<tr><td>Kernel</td><td><strong>{{.Kernel}}</strong></td></tr>
-<tr><td>Reboot</td><td class="{{if .RebootPending}}warn{{else}}ok{{end}}">{{if .RebootPending}}venter, ny kernel eller initrd{{else}}ikke nødvendig{{end}}</td></tr>
+<tr><td>Kernel</td><td><strong>{{.Kernel}}</strong>{{with .NextKernel}}, <strong>{{.}}</strong> etter reboot{{end}}</td></tr>
+<tr><td>Reboot</td><td class="{{if .RebootPending}}warn{{else}}ok{{end}}">{{if .RebootPending}}venter, {{.RebootReason}}{{else}}ikke nødvendig{{end}}</td></tr>
 <tr><td>Oppe</td><td><strong>{{duration .Uptime}}</strong></td></tr>
 </table>
 {{end}}

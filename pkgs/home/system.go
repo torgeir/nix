@@ -20,6 +20,9 @@ type System struct {
 	BootedGeneration int
 	Generations      int
 	Kernel           string
+	// NextKernel is the kernel version a reboot would bring in, empty when
+	// it is the running one.
+	NextKernel string
 	// RebootPending is true when the active system has another kernel,
 	// initrd or kernel modules than the booted one.
 	RebootPending bool
@@ -59,11 +62,32 @@ func readSystem(revision string) (System, error) {
 			system.RebootPending = true
 		}
 	}
+	if next := kernelVersion(currentSystem); system.RebootPending && next != system.Kernel {
+		system.NextKernel = next
+	}
 
 	if system.Uptime, err = readUptime(); err != nil {
 		return system, err
 	}
 	return system, nil
+}
+
+// RebootReason says what a pending reboot would bring in.
+func (s System) RebootReason() string {
+	if s.NextKernel != "" {
+		return "ny kernel " + s.NextKernel
+	}
+	return "ny kernel eller initrd"
+}
+
+// kernelVersion reads the kernel version of a system from the one folder
+// under its kernel-modules/lib/modules, like 6.18.68.
+func kernelVersion(system string) string {
+	entries, _ := os.ReadDir(filepath.Join(system, "kernel-modules", "lib", "modules"))
+	if len(entries) != 1 {
+		return ""
+	}
+	return entries[0].Name()
 }
 
 // parseNixpkgsDate reads the date nixpkgs was cut from a nixos version
